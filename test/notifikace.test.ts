@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { parsujKz, parsujNotifikaci, parsujOddily, parsujZariadenia } from "../src/ingest/notifikace.js";
 import { kVytvoreni, parsujPriebeh, predpojenoZPriebehu, radekPriebehu, textBunky } from "../src/ingest/priebeh.js";
 import { googleChuze, gpsZTextu } from "../src/plan/chuze.js";
+import { odkazMailPep } from "../src/web/html.js";
 import { udajeZFormulare } from "../src/web/planovani.js";
 import { parsujUzly } from "../src/ingest/notifikace.js";
 import { textNotifikace } from "../src/web/html.js";
@@ -260,5 +261,23 @@ ZB:000099:BENE:Stará 1
   it("ZB a PODB s adresou; spoje a původní trasa se neberou", () => {
     expect(parsujUzly(TEXT)).toEqual({ zb: { kod: "000024", lokalita: "BENE", adresa: "K Pazderně 778" }, podb: { kod: "000030", lokalita: "BENE", adresa: "Vlašimská 1796" } });
     expect(parsujUzly("Inštalačný predpis k\n-")).toEqual({ zb: null, podb: null });
+  });
+});
+
+describe("tlačítko „poslat e-mail PEP“", () => {
+  const z = { idObjednavkyZaklad: "O-8561401285", idAktivity: "A1", zakaznik: "Novák, Jan", adresa: "Benešov, K Pazderně 778", poznamka: "[Dojednávania] 30.11. 10:00, Jana (Vegacom): čeká na PEP\r\n[Parkovanie] r_3" };
+  it("Gmail: adresát PEP, kopie koordinace a Vegacom, předmět s O-ID, tělo = 5 odrážek + celá poznámka MWF", () => {
+    const u = new URL(odkazMailPep(z));
+    expect(u.origin + u.pathname).toBe("https://mail.google.com/mail/");
+    expect(u.searchParams.get("view")).toBe("cm");
+    expect(u.searchParams.get("to")).toBe("pep@t-mobile.cz");
+    expect(u.searchParams.get("cc")).toBe("koordinace@ictmount.com,tmcz-vgc3200@vegacom.cz");
+    expect(u.searchParams.get("su")).toBe("O-8561401285 – Novák, Jan, Benešov, K Pazderně 778");
+    expect(u.searchParams.get("body")).toBe("- \n- \n- \n- \n- \n\nPoznámky z MWF (O-8561401285):\n[Dojednávania] 30.11. 10:00, Jana (Vegacom): čeká na PEP\n[Parkovanie] r_3");
+  });
+  it("dlouhá poznámka se zkrátí, aby Gmail adresu přijal", () => {
+    const odkaz = odkazMailPep({ ...z, poznamka: "řádek poznámky č. 1\n".repeat(2000) });
+    expect(odkaz.length).toBeLessThan(7600);
+    expect(new URL(odkaz).searchParams.get("body")).toContain("(zkráceno");
   });
 });

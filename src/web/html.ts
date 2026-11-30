@@ -4,6 +4,7 @@
 import { addDays, fmtDate, fmtTime, isoDate } from "../domain/time.js";
 import { predpojenoZPriebehu, kVytvoreni, radekPriebehu } from "../ingest/priebeh.js";
 import type { Priorita } from "../domain/priorita.js";
+import type { Zakazka } from "../import/mwfExport.js";
 import type { Detail, PolozkaFronty, StavImportu } from "./data.js";
 import { pokusyZakazky } from "./data.js";
 import type { Brany, DenPrehledu, MoznostSlotu, Nabidka, NavrhySlotu, TechnikPlanu, VybranySlot } from "../plan/planovac.js";
@@ -145,7 +146,7 @@ main{padding:10px 12px}h1{font-size:18px}h1 small{display:block;font-size:12px;m
 .posun.zdroj{max-height:280px}.card.kompakt{font-size:13px}
 a.btn,button.btn,button{padding:10px 14px}button.btn.maly{padding:6px 10px}
 section.planovani{padding:10px 10px 4px}section.planovani>h2{font-size:17px}.termin-box{flex-direction:column;align-items:stretch}a.btn.velke{text-align:center}
-iframe.mapa{height:180px}.trasa-zafuk{margin-top:6px;font-size:13px;overflow-wrap:anywhere}iframe.mapa.trasa-mapa{height:300px}.pozn{max-width:none}
+iframe.mapa{height:180px}.trasa-zafuk{margin-top:6px;font-size:13px;overflow-wrap:anywhere}iframe.mapa.trasa-mapa{height:300px}h2 .btn.pep{margin-left:auto;font-weight:500;white-space:nowrap}.pozn{max-width:none}
 .gc-karta{padding:12px 12px 12px;border-radius:10px}.gc-nadpis{font-size:18px}.gc-blok{gap:8px}.gc-popis{font-size:13px;line-height:1.7}.gc-radek{padding:3px 4px}
 form.vyber-tech{gap:10px}form.vyber-tech select{min-width:0;width:100%}
 .tbl{font-size:13px}th,td{padding:6px 6px}}
@@ -726,7 +727,7 @@ ${d.souvisejici.length ? `<div class="card" style="margin-top:12px"><h2>Další 
     .map((s) => `<div>ID aktivity <a href="/zakazka/${encodeURIComponent(s.id_aktivity)}">${esc(s.id_aktivity)}</a> · ${esc(s.typ_aktivity)} · ${esc(s.stav_mwf)}${s.uzavreno ? " · uzavřeno" : ""}</div>`)
     .join("")}</div>` : ""}
 <div class="card scroll" style="margin-top:12px"><h2>Poznámka MWF <small class="muted">nejnovější nahoře</small>${zdr(ZDROJ.poznamka)}</h2>${zaznamy || `<span class="muted">bez záznamů</span>`}${z.uvodPoznamky ? `<div class="zaznam"><div class="hl"><b>Úvod poznámky</b></div>${esc(z.uvodPoznamky)}</div>` : ""}</div>
-${sekceZdroju(zdroje, plan.prilohy)}
+${sekceZdroju(zdroje, plan.prilohy, odkazMailPep(z))}
 <div class="grid tretiny" style="margin-top:12px">
 ${sekceNotifikace(d.notifikace)}
 <div class="card kompakt"><h2 class="s-ikonou"><span class="i-kalendar">${IKONA.kalendar}</span>Instalovali jsme v lokalitě${zdr(ZDROJ.gcal)}</h2><div class="posun">${sekceLokality(plan.lokalita)}</div></div>
@@ -832,8 +833,33 @@ function prilohyNalezu(n: Nalez, u?: UkladaniPriloh): string {
 /** O-ID v textu (e-mail, kalendář, chat) jako odkaz na plánování zakázky */
 const odkazyOId = (html: string) => html.replace(/O-\d{8,}/g, (o) => `<a href="/?q=${o}">${o}</a>`);
 
-/** Nálezy z e-mailu, kalendářů a chatu – každý zdroj vlastní karta, chyba zdroje nezablokuje ostatní */
-export function sekceZdroju(zdroje: VysledekZdroje[] | null, u?: UkladaniPriloh): string {
+const PEP_KOMU = "pep@t-mobile.cz";
+const PEP_KOPIE = ["koordinace@ictmount.com", "tmcz-vgc3200@vegacom.cz"];
+/** Gmail odmítne příliš dlouhou adresu – tělo e-mailu se drží pod touto délkou (po zakódování do URL) */
+const PEP_MAX_URL = 7000;
+
+/**
+ * Odkaz „poslat e-mail PEP“: otevře nový e-mail v Gmailu (adresát PEP, kopie koordinace + Vegacom) s šablonou –
+ * pět prázdných odrážek pro text koordinátorky a pod nimi kompletní poznámka z MWF.
+ */
+export function odkazMailPep(z: Pick<Zakazka, "idObjednavkyZaklad" | "idAktivity" | "zakaznik" | "adresa" | "poznamka">): string {
+  const oid = z.idObjednavkyZaklad || z.idAktivity;
+  const predmet = [oid, [z.zakaznik, z.adresa].filter(Boolean).join(", ")].filter(Boolean).join(" – ");
+  const hlava = `${"- \n".repeat(5)}\nPoznámky z MWF (${oid}):\n`;
+  const pozn = z.poznamka.replace(/\r\n?/g, "\n").trim() || "(bez poznámek)";
+  const zaklad = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PEP_KOMU)}&cc=${encodeURIComponent(PEP_KOPIE.join(","))}&su=${encodeURIComponent(predmet)}&body=`;
+  const konec = "\n… (zkráceno – zbytek poznámek zkopírujte z AppKoo / MWF)";
+  let telo = hlava + pozn;
+  if (encodeURIComponent(telo).length > PEP_MAX_URL) {
+    let n = pozn.length;
+    while (n > 0 && encodeURIComponent(hlava + pozn.slice(0, n) + konec).length > PEP_MAX_URL) n -= Math.max(1, Math.ceil(n / 20));
+    telo = hlava + pozn.slice(0, n) + konec;
+  }
+  return zaklad + encodeURIComponent(telo);
+}
+
+/** Nálezy z e-mailu, kalendářů a chatu – každý zdroj vlastní karta, chyba zdroje nezablokuje ostatní; pep = odkaz tlačítka „poslat e-mail PEP“ */
+export function sekceZdroju(zdroje: VysledekZdroje[] | null, u?: UkladaniPriloh, pep?: string): string {
   if (!zdroje) return `<div class="card" style="margin-top:12px"><h2>E-mail, kalendáře, Chat</h2><span class="muted">Hledání v e-mailu, kalendářích a chatu zatím není zapnuté (chybí delegace účtu tmcz01).</span></div>`;
   const kUlozeni = !!u?.smiUkladat && zdroje.some((v) => v.nalezy.slice(0, 30).some((n) => n.prilohy?.some((p) => !u.ulozene.has(klicPrilohy(p.ref)))));
   return `<div class="grid" style="margin-top:12px">${zdroje
@@ -844,7 +870,7 @@ export function sekceZdroju(zdroje: VysledekZdroje[] | null, u?: UkladaniPriloh)
           ? v.nalezy.slice(0, 30).map((n) => nalez(n, u)).join("") + (v.nalezy.length > 30 ? `<p class="muted">… a dalších ${v.nalezy.length - 30}</p>` : "")
           : `<span class="muted">nic nenalezeno</span>`;
       // dlouhý seznam (hlavně e-mail) se neroztahuje přes celou stránku – roluje uvnitř karty
-      return `<div class="card kompakt"><h2 class="s-ikonou"><span class="i-${v.zdroj}">${IKONA[v.zdroj]}</span>${esc(NAZEV_ZDROJE[v.zdroj])}${v.nalezy.length ? ` <small class="muted">${v.nalezy.length}</small>` : ""}${zdr(ZDROJ_NALEZU[v.zdroj])}</h2><div class="posun zdroj">${obsah}</div></div>`;
+      return `<div class="card kompakt"><h2 class="s-ikonou"><span class="i-${v.zdroj}">${IKONA[v.zdroj]}</span>${esc(NAZEV_ZDROJE[v.zdroj])}${v.nalezy.length ? ` <small class="muted">${v.nalezy.length}</small>` : ""}${zdr(ZDROJ_NALEZU[v.zdroj])}${v.zdroj === "email" && pep ? `<a class="btn maly pep" href="${esc(pep)}" target="_blank" rel="noopener" title="Nový e-mail v Gmailu: PEP, v kopii koordinace a Vegacom, v těle poznámky z MWF">poslat e-mail PEP</a>` : ""}</h2><div class="posun zdroj">${obsah}</div></div>`;
     })
     .join("")}</div>${
     kUlozeni
