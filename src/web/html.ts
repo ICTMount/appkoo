@@ -840,12 +840,13 @@ const PEP_MAX_URL = 7000;
 
 /**
  * Odkaz „poslat e-mail PEP“: otevře nový e-mail v Gmailu (adresát PEP, kopie koordinace + Vegacom) s šablonou –
- * pět prázdných odrážek pro text koordinátorky a pod nimi kompletní poznámka z MWF.
+ * pět prázdných řádků pro text koordinátorky a pod nimi kompletní poznámka z MWF. Předmět: O-ID · S7 – zákazník, adresa.
  */
-export function odkazMailPep(z: Pick<Zakazka, "idObjednavkyZaklad" | "idAktivity" | "zakaznik" | "adresa" | "poznamka">): string {
+export function odkazMailPep(z: Pick<Zakazka, "idObjednavkyZaklad" | "idAktivity" | "idS7" | "zakaznik" | "adresa" | "poznamka">): string {
   const oid = z.idObjednavkyZaklad || z.idAktivity;
-  const predmet = [oid, [z.zakaznik, z.adresa].filter(Boolean).join(", ")].filter(Boolean).join(" – ");
-  const hlava = `${"- \n".repeat(5)}\nPoznámky z MWF (${oid}):\n`;
+  const s7 = z.idS7.replace(/^=+/, "").trim();
+  const predmet = [[oid, s7 ? `S7 ${s7}` : ""].filter(Boolean).join(" · "), [z.zakaznik, z.adresa].filter(Boolean).join(", ")].filter(Boolean).join(" – ");
+  const hlava = `${"\n".repeat(5)}\nPoznámky z MWF (${oid}):\n`;
   const pozn = z.poznamka.replace(/\r\n?/g, "\n").trim() || "(bez poznámek)";
   const zaklad = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PEP_KOMU)}&cc=${encodeURIComponent(PEP_KOPIE.join(","))}&su=${encodeURIComponent(predmet)}&body=`;
   const konec = "\n… (zkráceno – zbytek poznámek zkopírujte z AppKoo / MWF)";
