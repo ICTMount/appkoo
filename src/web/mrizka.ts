@@ -144,7 +144,7 @@ export interface OznaceniMrizky {
   /** přejezdy: polohy adres (klíč = adresa události / výjezdu, oříznutá), výpočet km a poloha plánované zakázky */
   prejezdy?: { polohy: Map<string, Bod | null>; km: (a: Bod, b: Bod) => number; minuty?: (a: Bod, b: Bod) => number; cil?: Bod | null };
   /** kontrolky MWF export ↔ kalendář, klíč „kalendář|eventId“ */
-  kontrolky?: Map<string, { stav: "ok" | "pozor" | "chyba"; duvody: string[]; shoda?: number }>;
+  kontrolky?: Map<string, { stav: "ok" | "pozor" | "chyba" | "uzavreno"; duvody: string[]; shoda?: number }>;
 }
 
 const hm = (t: Date) => `${t.getUTCHours()}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
@@ -210,7 +210,7 @@ export interface BlokMrizky {
   /** časová flexibilita zákazníka z popisu události */
   flex?: "FLEX den" | "FLEX";
   /** kontrolka MWF export ↔ kalendář */
-  kontrolka?: { stav: "ok" | "pozor" | "chyba"; duvody: string[]; shoda?: number };
+  kontrolka?: { stav: "ok" | "pozor" | "chyba" | "uzavreno"; duvody: string[]; shoda?: number };
   /** přejezd na tuto adresu z předchozí zastávky dne (nebo z výjezdu technika), km */
   prejezd?: { km: number; zVyjezdu: boolean; min?: number };
   /** VOLNY + plánovaná zakázka: přejezd z předchozí zastávky na adresu zakázky a z ní na další zastávku (nebo zpět na výjezd), km */
@@ -467,7 +467,7 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 .ev-hl .ev-st{min-width:0;flex:0 1 auto}
 .ev-flex{background:#1e9e4a;color:#fff;box-shadow:0 0 0 1.5px #fff;flex:none}
 .ev-k{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
-.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
+.ev-k.uzavreno{background:#9ca3af}.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
 .ev>.ev-k{position:absolute;top:3px;right:4px;z-index:2;font-size:11px}
 .tip-k{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .5em;margin:.3em 0 .4em 0!important;font-weight:500}
 .tip-k small{flex-basis:100%;margin-left:1.5em;color:var(--muted);font-weight:400}
@@ -627,7 +627,7 @@ export function strankaMrizky(s: StrankaMrizky, dnes: IsoDate): string {
     // typ instalace a město + městská část jsou zvýrazněné štítky (stejný vzhled jako přejezd), ať jsou vidět na první pohled
     const typ = b.typ || b.flex ? `<span class="ev-hl">${b.typ ? `<span class="ev-st ev-typ">${esc(b.typ)}</span>` : ""}${b.flex ? `<span class="ev-st ev-flex" title="${b.flex === "FLEX den" ? "Zákazník je flexibilní v den termínu" : "Zákazník je časově flexibilní (důchodce / rodičovská / HO)"}">${m.husta ? "FLEX" : b.flex}</span>` : ""}</span>` : "";
     // kontrolka MWF export ↔ kalendář v pravém horním rohu
-    const kPopis = b.kontrolka ? (b.kontrolka.stav === "chyba" ? "MWF a GCal se neshoduje" : `MWF a GCal shoda ${b.kontrolka.stav === "ok" ? 100 : b.kontrolka.shoda ?? 75} %`) : "";
+    const kPopis = b.kontrolka ? (b.kontrolka.stav === "uzavreno" ? "V MWF uzavřeno" : b.kontrolka.stav === "chyba" ? "MWF a GCal se neshoduje" : `MWF a GCal shoda ${b.kontrolka.stav === "ok" ? 100 : b.kontrolka.shoda ?? 75} %`) : "";
     const kDuvody = b.kontrolka ? `${kPopis}${b.kontrolka.duvody.length ? `: ${b.kontrolka.duvody.join(" ")}` : "."}` : "";
     const kontrolka = b.kontrolka ? `<i class="ev-k ${b.kontrolka.stav}" title="${esc(`${kDuvody}${porovnano}`)}"></i>` : "";
     const mesto = b.cast && !b.volny ? `<span class="ev-st ev-mesto">${esc(b.cast)}</span>` : "";

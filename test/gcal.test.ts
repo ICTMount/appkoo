@@ -222,8 +222,9 @@ describe("kontrolka MWF export ↔ kalendář", () => {
     expect(stav([z()], [e({ location: "Jiná 5, Praha 4" })])!.duvody.join()).toMatch(/Adresa nesedí/);
     expect(stav([z()], [e({ location: "Na Strži 12, Praha 4" })])!.stav).toBe("chyba");
   });
-  it("bez kontrolky: uzavřená zakázka, VOLNY slot, událost bez čísla zakázky", () => {
-    expect(stav([z({ uzavreno: true })], [e()])).toBe(undefined);
+  it("šedá: uzavřená zakázka se neporovnává; bez kontrolky: VOLNY slot, událost bez čísla zakázky", () => {
+    expect(stav([z({ uzavreno: true, stavMwf: "Vyriešená" })], [e({ od: local(2026, 10, 16, 15, 0) })])).toMatchObject({ stav: "uzavreno" });
+    expect(stav([z({ uzavreno: true, stavMwf: "Vyriešená" })], [e()])!.duvody.join()).toMatch(/uzavřená \(poslední stav: Vyriešená\)/);
     expect(stav([z()], [e({ summary: "Hristov - VOLNY" })])).toBe(undefined);
     expect(stav([z()], [e({ summary: "Hristov - servis auta", description: "" })])).toBe(undefined);
   });

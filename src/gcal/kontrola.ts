@@ -153,9 +153,9 @@ export function vytizeniDne(udalosti: UdalostTechnika[], technik: string, den: s
 // ---------- Kontrolka u události v Kalendáři techniků: MWF export ↔ kalendář ----------
 // zelená = sedí; oranžová = drobný nesoulad (začátek o 31–60 min, adresa sedí jen na 75 %); červená = jiný den, začátek o víc než
 // 60 min, adresa nesedí, zakázka chybí v jednom ze systémů nebo Pracovní zdroj v MWF není technik kalendáře.
-// Porovnává se jen ZAČÁTEK termínu. Uzavřené zakázky a události bez čísla zakázky kontrolku nemají.
+// Porovnává se jen ZAČÁTEK termínu. Uzavřené zakázky mají šedou kontrolku (neporovnávají se), události bez čísla zakázky žádnou.
 
-export type StavKontrolky = "ok" | "pozor" | "chyba";
+export type StavKontrolky = "ok" | "pozor" | "chyba" | "uzavreno";
 export interface Kontrolka {
   stav: StavKontrolky;
   duvody: string[];
@@ -174,7 +174,7 @@ export interface UdalostKontroly {
   /** jména technika kalendáře (číselník i jméno v kalendáři) – MWF musí odpovídat aspoň jednomu */
   technik: string[];
 }
-export type ZakazkaKontroly = Pick<Zakazka, "idAktivity" | "idObjednavkyZaklad" | "idS7" | "technik" | "termin" | "adresa"> & { uzavreno: boolean };
+export type ZakazkaKontroly = Pick<Zakazka, "idAktivity" | "idObjednavkyZaklad" | "idS7" | "technik" | "termin" | "adresa"> & { uzavreno: boolean; stavMwf?: string };
 export interface ChybiVKalendari {
   idAktivity: string;
   oid: string;
@@ -229,7 +229,12 @@ export function kontrolkyUdalosti(
     }
     const otevrene = kandidati.filter((z) => !z.uzavreno);
     for (const z of otevrene) sparovane.add(z.idAktivity);
-    if (!otevrene.length) continue; // uzavřená zakázka – bez kontrolky
+    if (!otevrene.length) {
+      // uzavřená zakázka se neporovnává – šedá kontrolka, ať je vidět, že nechybí, jen je hotová
+      const st = kandidati.map((z) => z.stavMwf?.trim()).find(Boolean);
+      kontrolky.set(`${u.kalendar}|${u.id}`, { stav: "uzavreno", duvody: [`Zakázka je v MWF uzavřená${st ? ` (poslední stav: ${st})` : ""} – neporovnává se.`], shoda: 0 });
+      continue;
+    }
     const den = isoDate(u.od);
     const z = otevrene.find((x) => x.termin && isoDate(x.termin.od) === den) ?? otevrene.find((x) => x.termin) ?? otevrene[0]!;
     const duvody: string[] = [];
