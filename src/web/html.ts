@@ -145,7 +145,7 @@ main{padding:10px 12px}h1{font-size:18px}h1 small{display:block;font-size:12px;m
 .posun.zdroj{max-height:280px}.card.kompakt{font-size:13px}
 a.btn,button.btn,button{padding:10px 14px}button.btn.maly{padding:6px 10px}
 section.planovani{padding:10px 10px 4px}section.planovani>h2{font-size:17px}.termin-box{flex-direction:column;align-items:stretch}a.btn.velke{text-align:center}
-iframe.mapa{height:180px}.pozn{max-width:none}
+iframe.mapa{height:180px}.trasa-zafuk{margin-top:6px;font-size:13px;overflow-wrap:anywhere}iframe.mapa.trasa-mapa{height:300px}.pozn{max-width:none}
 .gc-karta{padding:12px 12px 12px;border-radius:10px}.gc-nadpis{font-size:18px}.gc-blok{gap:8px}.gc-popis{font-size:13px;line-height:1.7}.gc-radek{padding:3px 4px}
 form.vyber-tech{gap:10px}form.vyber-tech select{min-width:0;width:100%}
 .tbl{font-size:13px}th,td{padding:6px 6px}}
@@ -650,10 +650,16 @@ export function strankaZakazky(d: Detail, stav: StavImportu, uzivatel: string, n
   })();
 
   const adresa = [z.adresa, bezRovna(z.psc)].filter(Boolean).join(", ");
+  // Záfuk: místo bodu adresy trasa chůzí ZB → adresa zákazníka (stejné dva body jako u orientační vzdálenosti záfuku)
+  const q = (t: string) => esc(encodeURIComponent(t));
+  const zf = d.zafuk ?? null;
   const mapa = adresa
-    ? `<div class="card"><h2>Adresa a mapa${zdr("MWF export · Google Mapy")}</h2><div>${esc(adresa)}${mc(adresa, plan.casti)}</div>
-<iframe class="mapa" title="Mapa" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/maps?q=${esc(encodeURIComponent(adresa))}&amp;z=15&amp;output=embed"></iframe>
-<div><a href="https://www.google.com/maps/search/?api=1&amp;query=${esc(encodeURIComponent(adresa))}" target="_blank" rel="noopener">Google Mapy</a> · <a href="https://mapy.cz/zakladni?q=${esc(encodeURIComponent(adresa))}" target="_blank" rel="noopener">Mapy.cz</a></div></div>`
+    ? `<div class="card"><h2>${zf ? "Adresa a mapa – trasa záfuku" : "Adresa a mapa"}${zdr(zf ? "MWF export · notifikační PDF (MWF) · Google Mapy" : "MWF export · Google Mapy")}</h2><div>${esc(adresa)}${mc(adresa, plan.casti)}</div>
+${zf ? `<div class="trasa-zafuk"><b>A</b> ZB ${esc(zf.kod)}: ${esc(zf.adresa)} → <b>B</b> adresa zákazníka${zf.metry != null ? ` · <b>cca ${zf.metry} m</b> ${zf.zpusob === "chuze" ? "chůzí" : "(odhad vzdušnou čarou × 1,3)"}` : ""}</div>
+<iframe class="mapa trasa-mapa" title="Trasa záfuku: ZB → adresa zákazníka" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/maps?saddr=${q(zf.adresa)}&amp;daddr=${q(adresa)}&amp;dirflg=w&amp;output=embed"></iframe>
+<div><a href="https://www.google.com/maps/dir/?api=1&amp;origin=${q(zf.adresa)}&amp;destination=${q(adresa)}&amp;travelmode=walking" target="_blank" rel="noopener">Trasa v Google Mapách</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=${q(adresa)}" target="_blank" rel="noopener">Adresa v Google Mapách</a> · <a href="https://mapy.cz/zakladni?q=${q(adresa)}" target="_blank" rel="noopener">Mapy.cz</a></div></div>`
+      : `<iframe class="mapa" title="Mapa" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/maps?q=${q(adresa)}&amp;z=15&amp;output=embed"></iframe>
+<div><a href="https://www.google.com/maps/search/?api=1&amp;query=${q(adresa)}" target="_blank" rel="noopener">Google Mapy</a> · <a href="https://mapy.cz/zakladni?q=${q(adresa)}" target="_blank" rel="noopener">Mapy.cz</a></div></div>`}`
     : "";
 
   const POSLEDNI = 5;
