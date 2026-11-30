@@ -872,7 +872,7 @@ export function sekceZdroju(zdroje: VysledekZdroje[] | null, u?: UkladaniPriloh,
           ? v.nalezy.slice(0, 30).map((n) => nalez(n, u)).join("") + (v.nalezy.length > 30 ? `<p class="muted">… a dalších ${v.nalezy.length - 30}</p>` : "")
           : `<span class="muted">nic nenalezeno</span>`;
       // dlouhý seznam (hlavně e-mail) se neroztahuje přes celou stránku – roluje uvnitř karty
-      return `<div class="card kompakt"><h2 class="s-ikonou"><span class="i-${v.zdroj}">${IKONA[v.zdroj]}</span>${esc(NAZEV_ZDROJE[v.zdroj])}${v.nalezy.length ? ` <small class="muted">${v.nalezy.length}</small>` : ""}${zdr(ZDROJ_NALEZU[v.zdroj])}${v.zdroj === "email" && pep ? `<a class="btn maly pep" href="${esc(pep)}" target="_blank" rel="noopener" title="Nový e-mail v Gmailu: PEP, v kopii koordinace a Vegacom, v těle poznámky z MWF">poslat e-mail PEP</a>` : ""}</h2><div class="posun zdroj">${obsah}</div></div>`;
+      return `<div class="card kompakt"><h2 class="s-ikonou"><span class="i-${v.zdroj}">${IKONA[v.zdroj]}</span>${esc(NAZEV_ZDROJE[v.zdroj])}${v.nalezy.length ? ` <small class="muted">${v.nalezy.length}</small>` : ""}${zdr(ZDROJ_NALEZU[v.zdroj])}${v.zdroj === "email" && pep ? `<a class="btn maly pep" href="${esc(pep)}" target="_blank" rel="noopener" title="Nový e-mail v Gmailu: PEP, v kopii koordinace a Vegacom, v těle poznámky z MWF">Poslat e-mail na PEP</a>` : ""}</h2><div class="posun zdroj">${obsah}</div></div>`;
     })
     .join("")}</div>${
     kUlozeni
