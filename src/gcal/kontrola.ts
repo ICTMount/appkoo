@@ -174,7 +174,7 @@ export interface UdalostKontroly {
   /** jména technika kalendáře (číselník i jméno v kalendáři) – MWF musí odpovídat aspoň jednomu */
   technik: string[];
 }
-export type ZakazkaKontroly = Pick<Zakazka, "idAktivity" | "idObjednavkyZaklad" | "idS7" | "technik" | "termin" | "adresa"> & { uzavreno: boolean; stavMwf?: string };
+export type ZakazkaKontroly = Pick<Zakazka, "idAktivity" | "idObjednavkyZaklad" | "idS7" | "technik" | "termin" | "adresa"> & { uzavreno: boolean; stavMwf?: string; rfs?: Date | null };
 export interface ChybiVKalendari {
   idAktivity: string;
   oid: string;
@@ -213,6 +213,7 @@ export function kontrolkyUdalosti(
   zakazky: ZakazkaKontroly[],
   udalosti: UdalostKontroly[],
   obdobi: { od: Date; do: Date },
+  ted: Date = new Date(),
 ): { kontrolky: Map<string, Kontrolka>; chybi: ChybiVKalendari[] } {
   const kontrolky = new Map<string, Kontrolka>();
   const sparovane = new Set<string>();
@@ -254,7 +255,15 @@ export function kontrolkyUdalosti(
       sCas = rozdil > 60 ? 0 : rozdil > 30 ? 0.75 : 1;
     }
     // předobjednávka (RFS) bez ID S7 – zakázku zatím nejde realizovat
-    if ((/^\s*RFS\b/i.test(u.summary) || /PŘEDOBJEDNÁVKA\s*\(RFS\)/i.test(u.description)) && !z.idS7.replace(/^=+/, "").trim()) chyba("RFS bez ID S7.");
+    if ((/^\s*RFS\b/i.test(u.summary) || /PŘEDOBJEDNÁVKA\s*\(RFS\)/i.test(u.description)) && !z.idS7.replace(/^=+/, "").trim()) {
+      // po datu RFS měl ticket u zadavatele propadnout do klasické instalace a dostat ID S7 – nestalo se, řeší PEP
+      const r = z.rfs ?? null;
+      chyba(
+        r && r.getTime() <= ted.getTime()
+          ? `RFS ${r.getUTCDate()}.${r.getUTCMonth() + 1}.${r.getUTCFullYear()} už proběhlo a zakázka nemá ID S7 – nelze instalovat. Chyba na straně zadavatele (ticket nepropadl do klasické instalace), řešit s PEP.`
+          : "RFS bez ID S7 – nelze instalovat.",
+      );
+    }
     if (!z.technik.trim()) chyba("V MWF není Pracovní zdroj.");
     else if (!u.technik.some((t) => stejnyTechnik(z.technik, t))) chyba(`Pracovní zdroj v MWF: ${z.technik}, kalendář: ${u.technik[0] ?? "?"}.`);
     else sTechnik = 1;

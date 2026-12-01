@@ -230,7 +230,10 @@ describe("kontrolka MWF export ↔ kalendář", () => {
   });
   it("červená: RFS bez ID S7; RFS s ID S7 a běžná zakázka bez ID S7 ne", () => {
     const rfs = { summary: "RFS Hristov - FTTH O-8532577900 Patera, Michal" };
-    expect(stav([z({ idS7: "" })], [e(rfs)])).toMatchObject({ stav: "chyba", duvody: ["RFS bez ID S7."] });
+    expect(stav([z({ idS7: "" })], [e(rfs)])).toMatchObject({ stav: "chyba", duvody: ["RFS bez ID S7 – nelze instalovat."] });
+    // datum RFS už proběhlo: ticket u zadavatele nepropadl do klasické instalace
+    const po = kontrolkyUdalosti([z({ idS7: "", rfs: local(2026, 10, 10, 0, 0) })], [e(rfs)], obdobi, local(2026, 10, 16, 9, 0)).kontrolky.get("c1|e1")!;
+    expect(po.duvody.join()).toMatch(/RFS 10\.11\.2026 už proběhlo.*řešit s PEP/);
     expect(stav([z({ idS7: "" })], [e({ description: "ZAKÁZKA: O-8532577900 · PŘEDOBJEDNÁVKA (RFS)" })])!.stav).toBe("chyba");
     expect(stav([z()], [e(rfs)])!.stav).toBe("ok");
     expect(stav([z({ idS7: "" })], [e()])!.stav).toBe("ok");
