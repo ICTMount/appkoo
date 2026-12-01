@@ -382,7 +382,17 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 button,input{font:inherit}
 .k{height:100vh;min-height:620px;display:flex;flex-direction:column}
 body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.k-lista{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.k-lista{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 16px;padding:5px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.k-l,.k-p{display:flex;align-items:center;gap:6px 14px;min-width:0}
+.k-l{flex-wrap:wrap}
+.k-p .k-zive{line-height:1.25;min-width:0}
+.k-s .export{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.k-s .export b{color:var(--text)}
+.k-s .export .soubor{display:none}
+.k-s .bar{position:relative;align-self:stretch;height:4px;border-radius:3px;background:linear-gradient(90deg,#2e9d4b 0%,#2e9d4b 20%,#e08a00 37%,#d32f2f 55%,#d32f2f 100%)}
+.k-s .bar span{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--panel)}
+.k-lista>.k-nav{grid-column:1/-1;justify-content:flex-end}
+@media (max-width:1100px){.k-lista{grid-template-columns:1fr}.k-s{justify-self:center}.k-p{flex-wrap:wrap}}
 .k-zal{display:flex;gap:6px;flex-wrap:wrap}.k-zal a{padding:7px 12px;border-radius:6px;color:var(--text);font-weight:600;font-size:14px;white-space:nowrap}.k-zal a:hover{background:var(--hover);text-decoration:none}.k-zal a.on{background:var(--vyb-bg);color:var(--vyb-fg)}
 .k-logo{font-size:18px;letter-spacing:-.01em;font-weight:700;color:var(--accent)}
 .k-zak{font-size:15px;font-weight:600}
@@ -476,8 +486,6 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 @keyframes k-blik{0%,100%{background:#dc2626;box-shadow:0 0 0 1px rgba(0,0,0,.35)}50%{background:#fff;box-shadow:0 0 0 2px #dc2626,0 0 8px 3px rgba(220,38,38,.95)}}
 @media (prefers-reduced-motion:reduce){.ev-flex,.ev>.ev-k.chyba{animation:none}}
 .k.bez-blikani .ev-flex,.k.bez-blikani .ev>.ev-k.chyba{animation:none}
-.k-stred{margin:0 auto;min-width:0}.k-stred .export{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:230px;text-align:center;font-size:12px;color:var(--muted)}.k-stred .export b{color:var(--text)}.k-stred .soubor{display:none}.k-stred .k-zive{display:block;font-size:12px}.k-stred .k-zive.zaloha{white-space:normal}
-.k-stred .bar{position:relative;align-self:stretch;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,#2e9d4b 0%,#2e9d4b 20%,#e08a00 37%,#d32f2f 55%,#d32f2f 100%)}.k-stred .bar span{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--bg)}
 .c-zel{color:#2e9d4b;font-weight:600}.c-oranz{color:#e08a00;font-weight:600}.c-cerv{color:#d32f2f;font-weight:600}
 .ev-k{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
 .ev-k.uzavreno{background:#9ca3af}.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
@@ -696,9 +704,9 @@ ${(z.blokace ?? []).length ? `<div class="k-blok">Termín teď nelze naplánovat
     : "";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="120">
 <title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><div class="k${v.blikani === false ? " bez-blikani" : ""}">
-<div class="k-lista"><a class="k-logo" href="/">AppKoo</a>${
-    `<nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav>`
-  }${s.stavExportu ? `<div class="k-stred">${cerstvost(s.stavExportu).replace('<div class="bar"', `${zive}<div class="bar"`)}</div>` : zive}${chybiHtml}
+<div class="k-lista"><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav></div>
+<div class="k-s">${s.stavExportu ? cerstvost(s.stavExportu) : ""}</div>
+<div class="k-p">${zive}${chybiHtml}</div>
 <div class="k-nav">${(s.rychleDny ?? []).length ? rychleDny(s.rychleDny!, v.pohled === "den" ? v.den : "", (d) => odkaz(v, { pohled: "den", den: d })) : ""}${navDne({ dnes: odkaz(v, { den: dnes }), zpet: odkaz(v, { den: addDays(v.den, -krok) }), dal: odkaz(v, { den: addDays(v.den, krok) }), datum, krok: krok === 1 ? "den" : "týden" })}
 <span class="k-prep"><a class="${v.pohled === "den" ? "on" : ""}" href="${esc(odkaz(v, { pohled: "den" }))}">Den</a><a class="${v.pohled === "tyden" ? "on" : ""}" href="${esc(odkaz(v, { pohled: "tyden" }))}">Týden</a></span></div></div>
 ${pruh}
