@@ -708,6 +708,7 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
           jenVolny: p.get("volne") === "1",
           zakazka: zakazkaMrizky,
           navrh: !!detail && p.get("navrh") === "1",
+          blikani: p.has("b") ? p.has("blik") : true,
         };
         const rozsah = rozsahMrizky(volby);
         const [synchronizace, barvy] = await Promise.all([
@@ -798,7 +799,7 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
         }
         const smiPlanovat = !!detail && role !== "cteni" && zapis.zapnuty && zive && !blokace.length;
         return posli(res, 200, strankaMrizky({
-          volby, technici, barvy, synchronizace, uzivatel: email, zive, nacteno: now, nedostupne, navrhy, rychleDny: pracovniDny(dnes, 6), kontrola: kontrola ? { chybi: kontrola.chybi, export: stav.posledniExport ?? null } : null, ...(navrhChyba ? { navrhChyba } : {}),
+          volby, technici, barvy, synchronizace, uzivatel: email, zive, nacteno: now, stavExportu: stav, nedostupne, navrhy, rychleDny: pracovniDny(dnes, 6), kontrola: kontrola ? { chybi: kontrola.chybi, export: stav.posledniExport ?? null } : null, ...(navrhChyba ? { navrhChyba } : {}),
           mrizka: sestavMrizku(udalosti, technici, volby, oznaceni),
           planovani: smiPlanovat
             ? { smi: (t) => smiTechnik(t) && (!puvodni || smiTechnik(puvodni.technik)), navic: puvodni ? { pk: puvodni.kalendar, pe: puvodni.eventId, pt: puvodni.technik } : doplnit ? { pp: "1" } : {} }

@@ -9,6 +9,8 @@ import { zHtml } from "../gcal/kalendar.js";
 import type { UdalostMrizky } from "../zdroje/sync.js";
 import type { Bod } from "../plan/geo.js";
 import { CSS_NAV, navDne, rychleDny } from "./navigace.js";
+import type { StavImportu } from "./data.js";
+import { cerstvost } from "./html.js";
 import { czechHolidays } from "../domain/workdays.js";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -109,6 +111,8 @@ export interface VolbyMrizky {
   zakazka?: ZakazkaMrizky | null;
   /** vyznačit nejoptimálnější VOLNY sloty (našeptávač) */
   navrh?: boolean;
+  /** blikání štítku FLEX a červené kontrolky (výchozí zapnuto; vypnutí se přenáší v odkazech jako b=1 bez blik) */
+  blikani?: boolean;
 }
 
 /** Zakázka v horním pruhu kalendáře – vše důležité pro hovor se zákazníkem */
@@ -471,6 +475,10 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 .ev>.ev-k.chyba{animation:k-blik 1.2s ease-in-out infinite}
 @keyframes k-blik{0%,100%{background:#dc2626;box-shadow:0 0 0 1px rgba(0,0,0,.35)}50%{background:#fff;box-shadow:0 0 0 2px #dc2626,0 0 8px 3px rgba(220,38,38,.95)}}
 @media (prefers-reduced-motion:reduce){.ev-flex,.ev>.ev-k.chyba{animation:none}}
+.k.bez-blikani .ev-flex,.k.bez-blikani .ev>.ev-k.chyba{animation:none}
+.k-stred{margin:0 auto;min-width:0}.k-stred .export{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:230px;text-align:center;font-size:12px;color:var(--muted)}.k-stred .export b{color:var(--text)}.k-stred .soubor{display:none}.k-stred .k-zive{display:block;font-size:12px}.k-stred .k-zive.zaloha{white-space:normal}
+.k-stred .bar{position:relative;align-self:stretch;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,#2e9d4b 0%,#2e9d4b 20%,#e08a00 37%,#d32f2f 55%,#d32f2f 100%)}.k-stred .bar span{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--bg)}
+.c-zel{color:#2e9d4b;font-weight:600}.c-oranz{color:#e08a00;font-weight:600}.c-cerv{color:#d32f2f;font-weight:600}
 .ev-k{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
 .ev-k.uzavreno{background:#9ca3af}.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
 .ev>.ev-k{position:absolute;top:3px;right:4px;z-index:2;font-size:11px}
@@ -556,6 +564,8 @@ export interface StrankaMrizky {
   navrhChyba?: string;
   /** rychlá volba dnů v horní liště (nejbližší pracovní dny) – stejná jako v Doplnit technika */
   rychleDny?: IsoDate[];
+  /** stav posledního exportu MWF – lišta aktuality uprostřed horní lišty */
+  stavExportu?: StavImportu | null;
   /** kontrola MWF export ↔ kalendář: zakázky s termínem v MWF, které v kalendáři zobrazených techniků chybí; čas exportu, proti kterému se porovnávalo */
   kontrola?: { chybi: { idAktivity: string; oid: string; termin: Date; technik: string }[]; export: Date | null } | null;
 }
@@ -564,6 +574,7 @@ export interface StrankaMrizky {
 function odkaz(v: VolbyMrizky, zmena: Partial<Pick<VolbyMrizky, "pohled" | "den" | "jenVolny" | "navrh" | "vybrani">>): string {
   const n = { ...v, ...zmena };
   const q = new URLSearchParams({ pohled: n.pohled, den: n.den });
+  if (n.blikani === false) q.set("b", "1"); // bez „blik“ = blikání vypnuto
   for (const t of n.vybrani) q.append("t", t);
   if (n.jenVolny) q.set("volne", "1");
   if (n.zakazka) q.set("z", n.zakazka.idAktivity);
@@ -684,10 +695,10 @@ ${(z.blokace ?? []).length ? `<div class="k-blok">Termín teď nelze naplánovat
       }`
     : "";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="120">
-<title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><div class="k">
+<title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><div class="k${v.blikani === false ? " bez-blikani" : ""}">
 <div class="k-lista"><a class="k-logo" href="/">AppKoo</a>${
     `<nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav>`
-  }${zive}<a class="k-tl" href="${esc(odkaz(v, {}))}">Obnovit</a>${chybiHtml}
+  }${s.stavExportu ? `<div class="k-stred">${cerstvost(s.stavExportu).replace('<div class="bar"', `${zive}<div class="bar"`)}</div>` : zive}${chybiHtml}
 <div class="k-nav">${(s.rychleDny ?? []).length ? rychleDny(s.rychleDny!, v.pohled === "den" ? v.den : "", (d) => odkaz(v, { pohled: "den", den: d })) : ""}${navDne({ dnes: odkaz(v, { den: dnes }), zpet: odkaz(v, { den: addDays(v.den, -krok) }), dal: odkaz(v, { den: addDays(v.den, krok) }), datum, krok: krok === 1 ? "den" : "týden" })}
 <span class="k-prep"><a class="${v.pohled === "den" ? "on" : ""}" href="${esc(odkaz(v, { pohled: "den" }))}">Den</a><a class="${v.pohled === "tyden" ? "on" : ""}" href="${esc(odkaz(v, { pohled: "tyden" }))}">Týden</a></span></div></div>
 ${pruh}
@@ -695,6 +706,7 @@ ${pruh}
 <form class="k-panel" method="get" action="/kalendar"><input type="hidden" name="pohled" value="${v.pohled}"><input type="hidden" name="den" value="${v.den}">${z ? `<input type="hidden" name="z" value="${esc(z.idAktivity)}">` : ""}${v.navrh && z ? `<input type="hidden" name="navrh" value="1">` : ""}
 ${miniMesic(v, dnes)}
 <label style="font-weight:500"><input type="checkbox" name="volne" value="1"${v.jenVolny ? " checked" : ""} style="accent-color:#0b8043">Jen VOLNY</label>
+<input type="hidden" name="b" value="1"><label style="font-weight:500" title="Zapne / vypne blikání štítku FLEX a červené kontrolky; použije se po „Potvrdit výběr“"><input type="checkbox" name="blik" value="1"${v.blikani === false ? "" : " checked"} style="accent-color:#1e9e4a">Blikání FLEX a kontrolek</label>
 <b class="k-tn">Technici${v.vybrani.length ? `<a href="${esc(odkaz(v, { vybrani: [] }))}" title="Zobrazit všechny techniky">všichni</a>` : ""}</b>
 <button class="k-potvrdit" type="submit" title="Zobrazí zaškrtnuté techniky">✓ Potvrdit výběr</button>
 ${s.technici.map((t) => `<label><input type="checkbox" name="t" value="${esc(t.jmeno)}"${vybrano(t) ? " checked" : ""} style="accent-color:${s.barvy.get(t.kalendar) ?? VYCHOZI_BARVA}"><span title="${esc(t.vyjezd ? `výjezd: ${t.vyjezd}` : t.jmeno)}">${esc(t.jmeno)}${t.vyjezd ? `<small>${esc(t.vyjezd)}</small>` : ""}</span><a class="k-jen${v.vybrani.length === 1 && v.vybrani[0] === t.jmeno ? " on" : ""}" href="${esc(odkaz(v, { vybrani: [t.jmeno] }))}" title="Zobrazit jen technika ${esc(t.jmeno)}">jen</a></label>`).join("\n")}
