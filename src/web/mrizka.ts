@@ -468,7 +468,9 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 .ev-flex{background:#1e9e4a;color:#fff;box-shadow:0 0 0 1.5px #fff;flex:none}
 .ev-flex{animation:flex-blik 1.2s ease-in-out infinite}
 @keyframes flex-blik{0%,100%{background:#1e9e4a;color:#fff;box-shadow:0 0 0 1.5px #fff}50%{background:#fff;color:#0f7a35;box-shadow:0 0 0 2px #1e9e4a,0 0 8px 2px rgba(30,158,74,.9)}}
-@media (prefers-reduced-motion:reduce){.ev-flex{animation:none}}
+.ev>.ev-k.chyba{animation:k-blik 1.2s ease-in-out infinite}
+@keyframes k-blik{0%,100%{background:#dc2626;box-shadow:0 0 0 1px rgba(0,0,0,.35)}50%{background:#fff;box-shadow:0 0 0 2px #dc2626,0 0 8px 3px rgba(220,38,38,.95)}}
+@media (prefers-reduced-motion:reduce){.ev-flex,.ev>.ev-k.chyba{animation:none}}
 .ev-k{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
 .ev-k.uzavreno{background:#9ca3af}.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
 .ev>.ev-k{position:absolute;top:3px;right:4px;z-index:2;font-size:11px}

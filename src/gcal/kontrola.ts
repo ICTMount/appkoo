@@ -260,7 +260,7 @@ export function kontrolkyUdalosti(
       const r = z.rfs ?? null;
       chyba(
         r && r.getTime() <= ted.getTime()
-          ? `RFS ${r.getUTCDate()}.${r.getUTCMonth() + 1}.${r.getUTCFullYear()} už proběhlo a zakázka nemá ID S7 – nelze instalovat. Chyba na straně zadavatele (ticket nepropadl do klasické instalace), řešit s PEP.`
+          ? `RFS ${r.getUTCDate()}.${r.getUTCMonth() + 1}.${r.getUTCFullYear()} už proběhlo a zakázka nemá ID S7 – nelze instalovat. Chyba na straně zadavatele, řešit s PEP.`
           : "RFS bez ID S7 – nelze instalovat.",
       );
     }
