@@ -152,7 +152,7 @@ export function vytizeniDne(udalosti: UdalostTechnika[], technik: string, den: s
 
 // ---------- Kontrolka u události v Kalendáři techniků: MWF export ↔ kalendář ----------
 // zelená = sedí; oranžová = drobný nesoulad (začátek o 31–60 min, adresa sedí jen na 75 %); červená = jiný den, začátek o víc než
-// 60 min, adresa nesedí, zakázka chybí v jednom ze systémů nebo Pracovní zdroj v MWF není technik kalendáře.
+// 60 min, adresa nesedí, RFS bez ID S7, zakázka chybí v jednom ze systémů nebo Pracovní zdroj v MWF není technik kalendáře.
 // Porovnává se jen ZAČÁTEK termínu. Uzavřené zakázky mají šedou kontrolku (neporovnávají se), události bez čísla zakázky žádnou.
 
 export type StavKontrolky = "ok" | "pozor" | "chyba" | "uzavreno";
@@ -253,6 +253,8 @@ export function kontrolkyUdalosti(
       else if (rozdil > 30) pozor(`Začátek se liší o ${rozdil} min: MWF ${hhmm(z.termin.od)}, kalendář ${hhmm(u.od)}.`);
       sCas = rozdil > 60 ? 0 : rozdil > 30 ? 0.75 : 1;
     }
+    // předobjednávka (RFS) bez ID S7 – zakázku zatím nejde realizovat
+    if ((/^\s*RFS\b/i.test(u.summary) || /PŘEDOBJEDNÁVKA\s*\(RFS\)/i.test(u.description)) && !z.idS7.replace(/^=+/, "").trim()) chyba("RFS bez ID S7.");
     if (!z.technik.trim()) chyba("V MWF není Pracovní zdroj.");
     else if (!u.technik.some((t) => stejnyTechnik(z.technik, t))) chyba(`Pracovní zdroj v MWF: ${z.technik}, kalendář: ${u.technik[0] ?? "?"}.`);
     else sTechnik = 1;

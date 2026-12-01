@@ -228,6 +228,13 @@ describe("kontrolka MWF export ↔ kalendář", () => {
     expect(stav([z()], [e({ summary: "Hristov - VOLNY" })])).toBe(undefined);
     expect(stav([z()], [e({ summary: "Hristov - servis auta", description: "" })])).toBe(undefined);
   });
+  it("červená: RFS bez ID S7; RFS s ID S7 a běžná zakázka bez ID S7 ne", () => {
+    const rfs = { summary: "RFS Hristov - FTTH O-8532577900 Patera, Michal" };
+    expect(stav([z({ idS7: "" })], [e(rfs)])).toMatchObject({ stav: "chyba", duvody: ["RFS bez ID S7."] });
+    expect(stav([z({ idS7: "" })], [e({ description: "ZAKÁZKA: O-8532577900 · PŘEDOBJEDNÁVKA (RFS)" })])!.stav).toBe("chyba");
+    expect(stav([z()], [e(rfs)])!.stav).toBe("ok");
+    expect(stav([z({ idS7: "" })], [e()])!.stav).toBe("ok");
+  });
   it("párování přes ID S7, když v události číslo O- chybí", () => {
     expect(stav([z()], [e({ summary: "Hristov - FTTH (CETIN) 1-D79CTLE, Patera" })])!.stav).toBe("ok");
   });
