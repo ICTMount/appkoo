@@ -87,6 +87,7 @@ export function udajeZFormulare(f: URLSearchParams): UdajeHovoru {
     popisZakaznika: text(f.get("popisZakaznika")),
     flex: f.get("flex") === "ne" || f.get("flex") === "den" || f.get("flex") === "obecne" ? (f.get("flex") as "ne" | "den" | "obecne") : undefined,
     flexPoznamka: text(f.get("flexPozn")),
+    dulezite: text(f.get("dulezite"))?.replace(/\s*\n+\s*/g, " / "),
     iptv: f.get("iptv") === "ano", // pole už ve formuláři není (IPTV se neřeší) – zůstává kvůli starým odkazům
     patro: text(f.get("patro")),
     byt: text(f.get("byt")),

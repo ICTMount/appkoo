@@ -487,6 +487,7 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 @media (prefers-reduced-motion:reduce){.ev-flex,.ev>.ev-k.chyba{animation:none}}
 .k.bez-blikani .ev-flex,.k.bez-blikani .ev>.ev-k.chyba{animation:none}
 .c-zel{color:#2e9d4b;font-weight:600}.c-oranz{color:#e08a00;font-weight:600}.c-cerv{color:#d32f2f;font-weight:600}
+.tip .tip-dul{font-weight:700;background:color-mix(in srgb,#f59e0b 22%,transparent);box-shadow:inset 3px 0 0 #f59e0b;padding:.2em .5em;border-radius:4px;margin:.2em 0}
 .ev-k{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
 .ev-k.uzavreno{background:#9ca3af}.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
 .ev>.ev-k{position:absolute;top:3px;right:4px;z-index:2;font-size:11px}
@@ -669,7 +670,7 @@ export function strankaMrizky(s: StrankaMrizky, dnes: IsoDate): string {
     const telo = cil
       ? `<a class="ev-b" style="${styl}" href="${esc(cil)}"${lzePlanovat || b.oid ? "" : ` target="_blank" rel="noopener"`}>${obsah}</a>`
       : `<div class="ev-b" tabindex="0" style="${styl}">${obsah}</div>`;
-    const tip = `<div class="tip" style="${b.vlevo ? "right:100%" : "left:100%"};${b.dole ? "bottom:0" : "top:0"}"><div class="tip-n"><i style="background:${b.bg}"></i><span>${esc(b.plnyNazev)}</span></div><div class="tip-c">${esc(b.cas)}</div>${b.adresa ? `<div class="r">${(() => { const a = castAdresy(b.adresa); return a.cast ? `${esc(a.ulice)}, <b>${esc(a.cast)}</b>` : esc(a.ulice); })()}</div>` : ""}${b.kontrolka ? `<div class="r tip-k ${b.kontrolka.stav}"><i class="ev-k ${b.kontrolka.stav}"></i>${esc(kDuvody)}<small>${esc(porovnano)}</small></div>` : ""}${prejezdDetail}${b.detail.map((r) => `<div class="r">${esc(r)}</div>`).join("")}${lzePlanovat ? `<div class="r"><b>Klik = naplánovat ${esc(z!.oid)} do tohoto slotu.</b></div>` : ""}${b.navrh ? `<div class="r">Nejoptimálnější ${b.navrh.poradi}: ${esc(b.navrh.duvod)}</div>` : ""}</div>`;
+    const tip = `<div class="tip" style="${b.vlevo ? "right:100%" : "left:100%"};${b.dole ? "bottom:0" : "top:0"}"><div class="tip-n"><i style="background:${b.bg}"></i><span>${esc(b.plnyNazev)}</span></div><div class="tip-c">${esc(b.cas)}</div>${b.adresa ? `<div class="r">${(() => { const a = castAdresy(b.adresa); return a.cast ? `${esc(a.ulice)}, <b>${esc(a.cast)}</b>` : esc(a.ulice); })()}</div>` : ""}${b.kontrolka ? `<div class="r tip-k ${b.kontrolka.stav}"><i class="ev-k ${b.kontrolka.stav}"></i>${esc(kDuvody)}<small>${esc(porovnano)}</small></div>` : ""}${prejezdDetail}${b.detail.map((r) => `<div class="r${r.startsWith("‼") ? " tip-dul" : ""}">${esc(r)}</div>`).join("")}${lzePlanovat ? `<div class="r"><b>Klik = naplánovat ${esc(z!.oid)} do tohoto slotu.</b></div>` : ""}${b.navrh ? `<div class="r">Nejoptimálnější ${b.navrh.poradi}: ${esc(b.navrh.duvod)}</div>` : ""}</div>`;
     return `<div class="ev${b.navrh ? " navrh" : ""}${b.tato ? " tato" : ""}${b.dohod ? " dohod" : ""}${b.kontrolka ? " s-k" : ""}"${b.navrh ? ` id="navrh-${b.navrh.poradi}"` : ""} style="top:${b.top.toFixed(3)}%;height:${b.vyska.toFixed(3)}%">${telo}${kontrolka}${tip}</div>`;
   };
   const mrizka = m.sloupce.length

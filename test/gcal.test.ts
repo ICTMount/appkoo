@@ -178,6 +178,9 @@ describe("FLEX v popisu události", () => {
   });
   it("kontakt na místě se přidá za TEL", () => {
     const u = sestavUdalost(zak(), "Hristov", local(2026, 10, 16, 10, 0), local(2026, 10, 16, 11, 59), { kontaktNaMiste: "722060263 bratr p. Novák" });
+    // důležité info pro technika: zvýrazněný řádek hned pod flexem
+    const d = sestavUdalost(zak(), "Hristov", local(2026, 10, 16, 10, 0), local(2026, 10, 16, 11, 59), { flex: "ne", dulezite: "zákazník požaduje invisible" }).description.split("\n");
+    expect(d[d.indexOf("Pevný termín") + 1]).toBe("‼ DŮLEŽITÉ INFO PRO TECHNIKA: zákazník požaduje invisible");
     expect(u.description).toContain("· u instalace bude: 722060263 bratr p. Novák");
   });
   it("pevný termín plánovač nepovažuje za flex, FLEX ten den / obecně ano", () => {

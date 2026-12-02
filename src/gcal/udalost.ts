@@ -22,6 +22,8 @@ export interface UdajeHovoru {
   flex?: "ne" | "den" | "obecne";
   /** upřesnění flexu („jen do 14 h – odchod k lékaři“) */
   flexPoznamka?: string;
+  /** důležité info pro technika („zákazník požaduje invisible“) – v popisu události zvýrazněný řádek hned pod flexem */
+  dulezite?: string;
   iptv?: boolean;
   patro?: string;
   byt?: string;
@@ -93,6 +95,7 @@ export function sestavUdalost(
     ...(h.popisZakaznika ? [`POPIS OD ZÁKAZNÍKA: ${h.popisZakaznika}`] : []),
     `TEL: ${z.telefony.join(", ")}${h.kontaktNaMiste ? ` · u instalace bude: ${h.kontaktNaMiste}` : ""}`,
     ...(h.flex ? [textFlex(h.flex, h.flexPoznamka)] : []),
+    ...(h.dulezite ? [`‼ DŮLEŽITÉ INFO PRO TECHNIKA: ${h.dulezite}`] : []),
     `${h.novaInstalace === false ? "Existující" : "Nová instalace"}${h.zasuvka ? ` – zásuvka ${h.zasuvka}` : ""}`,
     `INSTALACE: Optický internet${h.iptv || kombi?.iptv ? " / IPTV" : ""}${kombi?.mesh ? " / MESH" : ""}`,
     ...(kombi ? [radekUdalostiKombinace(kombi)] : []),
