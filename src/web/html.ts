@@ -89,7 +89,7 @@ tr:last-child td{border-bottom:0}td.oid a{font-weight:600;white-space:nowrap}td 
 .card h2{font-size:14px;margin:0 0 8px}.zdr{display:inline-block;font-size:10.5px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:8px;white-space:nowrap;vertical-align:middle;text-transform:none;letter-spacing:0;line-height:1.5}.predobj{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:#7b1fa2;color:#fff;vertical-align:middle;margin-top:4px}.predobj-pruh{border-left:4px solid #7b1fa2}.webcal{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:#00796b;color:#fff;vertical-align:middle;margin-top:4px}.webcal-pruh{border-left:4px solid #00796b}.migrace{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:#c62828;color:#fff;vertical-align:middle;margin-top:4px}.migrace-pruh{border-left:4px solid #c62828}.used{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:#ef6c00;color:#fff;vertical-align:middle;margin-top:4px}.used-pruh{border-left:4px solid #ef6c00}.pred-rfs{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:#283593;color:#fff;vertical-align:middle;margin-top:4px}.pred-rfs-pruh{border-left:4px solid #283593;background:rgba(40,53,147,.08);color:var(--text)}.kombi{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:#fdd835;color:#000;border:1px solid #c6a700;vertical-align:middle;margin-top:4px}form.inline{display:inline}h1 button.mala{font-size:12px;font-weight:600;padding:2px 8px;vertical-align:middle}.ok-text{color:#2e7d32;font-weight:600}form.inline{display:inline;margin:0}dt.oddel,dd.oddel{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}button.btn.maly{padding:2px 10px;font-size:12px}.iru{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(123,31,162,.10);border-left:3px solid #7b1fa2}.webcal-pruh .btn{margin-left:8px}
 .termin-box{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.termin-box ul{margin:6px 0 0}
 a.btn.velke{font-size:15px;padding:10px 18px;font-weight:700}tr.na-dohodnuty td{background:rgba(0,121,107,.12)}h2.s-ikonou{display:flex;align-items:center;gap:6px}h2.s-ikonou small{margin-left:2px}
-.gc-radek.gc-dulezite{background:color-mix(in srgb,#f59e0b 14%,transparent);box-shadow:inset 3px 0 0 #f59e0b}
+.gc-radek.gc-dulezite{background:color-mix(in srgb,#f59e0b 14%,transparent)}
 .gc-radek.gc-dulezite>.gc-stitek{color:var(--text);font-weight:700;padding-left:10px;width:278px}
 .gc-radek.gc-dulezite textarea{flex:1 1 320px;min-width:0;max-width:640px;font:inherit;font-weight:600;height:3.6em;min-height:2.4em;padding:6px 8px;border:1.5px solid #f59e0b;border-radius:6px;background:var(--panel);color:var(--text);resize:vertical}
 .trasa-zafuk{margin-top:6px;font-size:13px;overflow-wrap:anywhere}iframe.mapa.trasa-mapa{height:300px}.card h2.s-ikonou>a.btn.pep{margin:0 0 0 auto;font-weight:500;white-space:nowrap;flex:none}.ikona{flex:none;display:block}.i-email{color:#d93025}.i-kalendar{color:#1a73e8}.i-chat{color:#188038}.i-drive{color:#f9ab00}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0}dt{color:var(--muted)}dd{margin:0}
@@ -97,7 +97,7 @@ a.btn.velke{font-size:15px;padding:10px 18px;font-weight:700}tr.na-dohodnuty td{
 .zaznam .hl{font-size:12px;color:var(--muted)}.zaznam.veg .hl b{color:var(--accent)}
 h1{font-size:20px;margin:4px 0 12px}h1 small{font-size:14px;color:var(--muted);font-weight:400}
 .nowrap{white-space:nowrap}
-a.btn,button.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:6px 12px;border:0;font-weight:600}
+a.btn,button.btn{display:inline-block;background:var(--accent);color:var(--on-accent,#fff);border-radius:6px;padding:6px 12px;border:0;font-weight:600}
 a.btn:hover{text-decoration:none;opacity:.9}button[disabled]{opacity:.45;cursor:not-allowed}
 .ok{background:#e6f4ea;color:#1e5e2e;padding:10px 12px;border-radius:6px;margin-bottom:12px}
 
@@ -295,6 +295,38 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
 input[type=file]::file-selector-button:hover{background:var(--line)}
 .radek-akci{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
 @media (max-width:760px){header .vlevo{display:contents}header nav.zalozky{grid-column:1 / -1;order:2;padding:0;flex-wrap:nowrap;overflow-x:auto}header nav.zalozky a{white-space:nowrap;padding:7px 10px}}
+
+/* ---- UX: kontrast, přístupnost, dotyk, drobnosti prohlížeče ---- */
+:root{--on-accent:#fff;--ok-t:#1a7f37;--warn-t:#8f5400;--err-t:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--on-accent:#0b1730;--ok-t:#4cc26b;--warn-t:#f0a53a;--err-t:#ff7b72}}
+:root[data-theme=dark]{--on-accent:#0b1730;--ok-t:#4cc26b;--warn-t:#f0a53a;--err-t:#ff7b72}
+.c-zel{color:var(--ok-t)}.c-oranz{color:var(--warn-t)}.c-cerv{color:var(--err-t)}
+::selection{background:var(--sel-bg,#dfe9f9);color:var(--sel-fg,#123c7c)}
+input,textarea{caret-color:var(--accent)}
+a{text-underline-offset:2px}
+.skip{position:absolute;left:8px;top:-80px;z-index:1000;padding:9px 14px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main:focus{outline:none}
+@media (prefers-reduced-motion:no-preference){button,.btn,a,input,select,textarea,summary{transition:background-color .15s ease-out,border-color .15s ease-out,box-shadow .15s ease-out,color .15s ease-out}button:active,.btn:active{transform:translateY(1px)}}
+button,.btn{color:var(--on-accent)}
+button:disabled{opacity:.55;cursor:not-allowed}
+h2.s-ikonou{flex-wrap:wrap;row-gap:4px}
+h1 .skok{font-size:13px;font-weight:600;letter-spacing:0;margin-left:10px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;vertical-align:middle}
+h1 .skok:hover{text-decoration:none;background:var(--sel-bg);color:var(--sel-fg)}
+html{scroll-behavior:smooth;scroll-padding-top:120px}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.planovani:target{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+input,select,textarea{max-width:100%;min-width:0}
+dl{grid-template-columns:max-content minmax(0,1fr)}dd{min-width:0;overflow-wrap:anywhere}
+.tema a,a.konfig{display:inline-flex;align-items:center;min-height:24px}
+.btn.maly,button.maly{min-height:24px}
+.gc-radek.gc-dulezite{box-shadow:inset 0 0 0 1.5px #f59e0b;border-radius:8px;border-bottom-color:transparent}
+.gc-radek.gc-dulezite>.gc-stitek{padding-left:12px;width:276px}
+.gc-radek.gc-dulezite textarea{margin-right:10px}
+@media (max-width:900px){.gc-radek.gc-dulezite{padding-left:10px;padding-right:10px}.gc-radek.gc-dulezite>.gc-stitek{padding-left:0;width:100%}.gc-radek.gc-dulezite textarea{margin-right:0}}
+@media (max-width:760px){.gc-karta{max-width:100%}.gc-radek input:not([type=radio]):not([type=checkbox]),.gc-radek select,.gc-radek textarea{flex:1 1 100%;width:100%}.gc-radek input[size="5"],.gc-radek input[size="6"],.gc-radek input[size="14"]{flex:0 1 7em;width:7em}.volba{white-space:normal}.volba small{white-space:normal}.gc-hlava,.gc-blok{flex-wrap:wrap}.gc-nadpis,.gc-kdy{min-width:0;overflow-wrap:anywhere}}
+@media (pointer:coarse){button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),header nav.zalozky a,.tema a,a.konfig{min-height:44px}.btn,header nav.zalozky a{display:inline-flex;align-items:center}}
 `;
 
 export type Zalozka = "zakazka" | "technik" | "konfigurace";
@@ -441,6 +473,7 @@ export function stranka(titulek: string, uzivatel: string, stav: StavImportu, te
   const zal = o.zalozka ?? "zakazka";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titulek)} – AppKoo</title><style>${CSS}</style></head><body>
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header><div class="lista">
 <div class="vlevo"><a class="logo" href="/">AppKoo</a><nav class="zalozky"><a href="/" class="${zal === "zakazka" ? "on" : ""}">Plánovat zakázku</a><!--doplnit:${zal === "technik" ? "on" : "off"}--></nav></div>
 <div class="stred">${cerstvost(stav)}</div>
@@ -451,7 +484,7 @@ export function stranka(titulek: string, uzivatel: string, stav: StavImportu, te
       ? `<a class="zrusit" href="/" title="Zrušit hledání" aria-label="Zrušit hledání">×</a>`
       : `<button type="reset" class="zrusit" title="Vymazat" aria-label="Vymazat hledání">×</button>`
   }</span><button>Najít<span class="jen-siroke"> a plánovat</span></button></form></header>
-<main>${telo}</main></body></html>`;
+<main id="obsah" tabindex="-1">${/<h1[\s>]/.test(telo) ? "" : `<h1 class="vh">${esc(titulek)}</h1>`}${telo}</main></body></html>`;
 }
 
 export function strankaUvod(stav: StavImportu, uzivatel: string): string {
@@ -683,7 +716,7 @@ ${zf ? `<div class="trasa-zafuk"><b>A</b> ZB ${esc(zf.kod)}: ${esc(zf.adresa)} �
       }`
     : `<span class="muted">bez historie</span>`;
 
-  const telo = `<h1>${esc(z.idObjednavky || z.idAktivity)} ${infraStitek(z.infrastruktura)}${kombiStitek(z, d.notifikace, { idAktivity: z.idAktivity, kal: plan.kombinace })}${predobjStitek(z)}${webcalStitek(z)}${migraceStitek(z)}${usedStitek(z)}${predRfsStitek(instalacePredRfs(z, now))} ${prio(d.priorita)} <small>${esc(z.zakaznik)}${s7(z) ? ` · ID S7 obj. ${esc(s7(z))}` : ""} · ID aktivity ${esc(z.idAktivity)}</small></h1>
+  const telo = `<h1>${esc(z.idObjednavky || z.idAktivity)} ${infraStitek(z.infrastruktura)}${kombiStitek(z, d.notifikace, { idAktivity: z.idAktivity, kal: plan.kombinace })}${predobjStitek(z)}${webcalStitek(z)}${migraceStitek(z)}${usedStitek(z)}${predRfsStitek(instalacePredRfs(z, now))} ${prio(d.priorita)} <small>${esc(z.zakaznik)}${s7(z) ? ` · ID S7 obj. ${esc(s7(z))}` : ""} · ID aktivity ${esc(z.idAktivity)}</small>${plan.jenNahled ? "" : `<a class="skok" href="#planovani">Naplánovat ↓</a>`}</h1>
 ${z.predobjednavka ? `<div class="warn predobj-pruh"><b>Předobjednávka</b> (${esc(z.typAktivity)}) – instalace před datem RFS není možná, termíny se nabízejí až ode dne po RFS; realizace až po změně na standardní zakázku v MWF${z.rfs ? ` (RFS ${esc(den(z.rfs))})` : ""}.</div>` : ""}
 ${plan.webcal ? pruhWebcal(plan.webcal, z.idAktivity, !!plan.jenNahled) : ""}
 ${(() => { const m = migrace(z); return m ? pruhMigrace(m, now) : ""; })()}
@@ -1002,7 +1035,17 @@ export function strankaZapisu(
   const kdy = `${DNY_CELE[vyb.od.getUTCDay()]} ${vyb.od.getUTCDate()}. ${MESICE[vyb.od.getUTCMonth()]} · ${nestd ? `${esc(casOd)}–${esc(casDo)}` : `${fmtTime(vyb.od)}–${fmtTime(vyb.do)}`}`;
   // řádek popisu události: ŠTÍTEK: hodnota – ve stejném pořadí, jak se zapíše do kalendáře
   // váha = povinne (musí být vyplněno – zvýrazněný řádek se štítkem) | volitelne (doplňkové, ztlumené) | "" (informace)
-  const r = (stitek: string, obsah: string, vaha = "") => `<div class="gc-radek${vaha ? ` gc-${vaha}` : ""}"><span class="gc-stitek">${esc(stitek)}</span>${obsah}</div>`;
+  // každý ovládací prvek dostane přístupný název: popisek řádku (+ nápověda pole, když je jich v řádku víc)
+  const pojmenuj = (stitek: string, obsah: string) => {
+    const zaklad = stitek.replace(/:\s*$/, "").trim();
+    return obsah.replace(/<(input|select|textarea)\b(?![^>]*\baria-label=)([^>]*)>/g, (cele, tag: string, zbytek: string) => {
+      if (/type="(radio|checkbox|hidden|submit)"/.test(zbytek)) return cele;
+      const ph = /placeholder="([^"]*)"/.exec(zbytek)?.[1] ?? "";
+      const nazev = [zaklad, ph && ph !== zaklad ? ph : ""].filter(Boolean).join(" – ");
+      return nazev ? `<${tag} aria-label="${nazev}"${zbytek}>` : cele;
+    });
+  };
+  const r = (stitek: string, obsah: string, vaha = "") => `<div class="gc-radek${vaha ? ` gc-${vaha}` : ""}"><span class="gc-stitek">${esc(stitek)}</span>${pojmenuj(esc(stitek), obsah)}</div>`;
   const form = `<form method="post" action="/zakazka/${encodeURIComponent(z.idAktivity)}/zapis" class="gcal">
 <input type="hidden" name="k" value="${esc(vyb.k)}"><input type="hidden" name="e" value="${esc(vyb.e)}"><input type="hidden" name="t" value="${esc(vyb.t)}">
 <input type="hidden" name="od" value="${esc(vyb.od.toISOString())}"><input type="hidden" name="do" value="${esc(vyb.do.toISOString())}">${presunPole(vyb.presun)}${vyb.pp && !vyb.presun ? `<input type="hidden" name="pp" value="1">` : ""}
@@ -1021,11 +1064,11 @@ export function strankaZapisu(
 ${r("Zakázka:", `<span>${esc(z.idObjednavkyZaklad)}${z.idS7 ? ` · S7 ${esc(z.idS7)}` : ""}</span>${z.predobjednavka ? `${predobjStitek(z)} <span class="gc-mezi muted">– v kalendáři s předponou RFS${z.rfs ? `, RFS ${esc(den(z.rfs))}` : ""}</span>` : ""}`)}
 ${z.predobjednavka ? r("", `<input name="popisZakaznika" class="gc-ram" placeholder="Popis od zákazníka" value="${h("popisZakaznika")}" size="70">`, "povinne") : ""}
 ${r("Tel:", `<span>${esc(z.telefony.join(", ")) || "–"}</span> <input name="kontakt" placeholder="Pokud bude u instalace jiná osoba – telefon, vztah, jméno" value="${h("kontakt")}" size="54">`)}
-<div class="gc-radek gc-povinne gc-flex"><span class="gc-stitek">Flex:</span>
+<div class="gc-radek gc-povinne gc-flex" role="radiogroup" aria-label="Flex – časová flexibilita zákazníka"><span class="gc-stitek">Flex:</span>
 <label class="volba"><input type="radio" name="flex" value="ne"${flex === "ne" ? " checked" : ""}> Pevný termín <small>(není FLEX)</small></label>
 <label class="volba"><input type="radio" name="flex" value="den"${flex === "den" ? " checked" : ""}> FLEX ten den <small>(čas v rámci dne lze posunout)</small></label>
 <label class="volba"><input type="radio" name="flex" value="obecne"${flex === "obecne" ? " checked" : ""}> FLEX obecně <small>(důchodce, rodičovská, často HO)</small></label>
-<input name="flexPozn" placeholder="upřesnění – např. jen do 14 h, odchod k lékaři" value="${h("flexPozn")}" size="36"></div>
+<input name="flexPozn" aria-label="Flex – upřesnění" placeholder="upřesnění – např. jen do 14 h, odchod k lékaři" value="${h("flexPozn")}" size="36"></div>
 ${r("Důležité info pro technika:", `<textarea name="dulezite" rows="2" placeholder="např. zákazník požaduje invisible…">${h("dulezite")}</textarea>`, "dulezite")}
 ${r("Zásuvka:", `${v("instalace", [["nova", "Nová instalace"], ["existujici", "Existující zásuvka"]], "nova")} <span class="gc-mezi">– číslo / foto</span> <input name="zasuvka" placeholder="číslo zásuvky" value="${h("zasuvka")}" size="14">`, "povinne")}
 ${r("Číslo patra a bytu:", `<input name="patro" placeholder="patro" value="${h("patro")}" size="6"> <span class="gc-mezi">/</span> <input name="byt" placeholder="byt" value="${h("byt")}" size="6">`, "povinne")}
@@ -1041,7 +1084,7 @@ ${zafuk ? r("ZB (adresa nebo GPS):", `<input name="zb" placeholder="adresa ZB ne
 ${zafuk ? r("Odhad vzdálenosti záfuku:", `<input name="zafukM" inputmode="numeric" value="${esc(hodnoty.get("zafukM") ?? (zafukZPdf ? String(d.zafuk!.metry) : ""))}" size="6"> <span class="gc-mezi">metrů</span>${zafukInfo && (hodnoty.get("zafukM") || zafukZPdf) ? `<input type="hidden" name="zafukInfo" value="${esc(zafukInfo)}">` : ""}${zafukInfo ? ` <span class="gc-mezi muted">(${esc(zafukInfo)})</span>` : ` <span class="gc-mezi muted">(chůze ZB → adresa instalace; vyplňte ZB a Spočítat vzdálenost)</span>`}`, "volitelne") : ""}
 ${r("PODB (adresa):", `<input name="podb" value="${esc(hodnoty.get("podb") ?? n?.uzly?.podb?.adresa ?? "")}" size="30"> <span class="gc-mezi muted">(T-Mobile)</span>`, "volitelne")}
 ${r("CASEID:", `<input name="caseid" value="${h("caseid")}" size="16"> <span class="gc-mezi muted">(SWAP / FIS MOP)</span>`, "volitelne")}
-<div class="gc-radek gc-predpis"><span class="gc-stitek">Instalační předpis:</span><textarea name="predpis" placeholder="${n ? "v notifikačním PDF nejsou žádné údaje – zkopírovat z ticketu" : "notifikační PDF k této aktivitě zatím nedorazilo – zkopírovat z ticketu"}">${esc(predpis)}</textarea>${zPdf && predpis === zPdf ? `<span class="muted">předvyplněno z notifikačního PDF ${esc(n!.nazev)} – zkontrolujte a případně doplňte</span>` : ""}</div>
+<div class="gc-radek gc-predpis"><span class="gc-stitek">Instalační předpis:</span><textarea name="predpis" aria-label="Instalační předpis" placeholder="${n ? "v notifikačním PDF nejsou žádné údaje – zkopírovat z ticketu" : "notifikační PDF k této aktivitě zatím nedorazilo – zkopírovat z ticketu"}">${esc(predpis)}</textarea>${zPdf && predpis === zPdf ? `<span class="muted">předvyplněno z notifikačního PDF ${esc(n!.nazev)} – zkontrolujte a případně doplňte</span>` : ""}</div>
 </div></div>
 <div class="gc-blok"><span class="gc-ikona">${IKONA_GC.potvrzeni}</span><div>
 ${[...POVINNA_POTVRZENI, ...potvrzeniZakazky(z, vyb.od)].map((p) => `<label class="check"><input type="checkbox" name="${p.pole}" value="ano"${hodnoty.get(p.pole) === "ano" ? " checked" : ""}> ${esc(p.text)}</label>`).join("")}

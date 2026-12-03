@@ -31,7 +31,8 @@ export function barvaTextu(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
   const lin = (c: number) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
   const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return L > 0.36 ? "#1f1f1f" : "#fff";
+  // práh, kde tmavý text začíná mít lepší kontrast než bílý (WCAG) – dřív 0,36 dávalo bílou i na světlých barvách
+  return L > 0.21 ? "#1f1f1f" : "#fff";
 }
 
 export interface TechnikMrizky {
@@ -479,15 +480,15 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 .ev-hl{display:flex;flex-wrap:wrap;gap:2px 3px;flex:none;max-width:100%}
 .ev.s-k .ev-hl,.ev.s-k .ev-b>.ev-st:first-child{max-width:calc(100% - .9em)}
 .ev-hl .ev-st{min-width:0;flex:0 1 auto}
-.ev-flex{background:#1e9e4a;color:#fff;box-shadow:0 0 0 1.5px #fff;flex:none}
+.ev-flex{background:#15803d;color:#fff;box-shadow:0 0 0 1.5px #fff;flex:none}
 .ev-flex{animation:flex-blik 1.2s ease-in-out infinite}
-@keyframes flex-blik{0%,100%{background:#1e9e4a;color:#fff;box-shadow:0 0 0 1.5px #fff}50%{background:#fff;color:#0f7a35;box-shadow:0 0 0 2px #1e9e4a,0 0 8px 2px rgba(30,158,74,.9)}}
+@keyframes flex-blik{0%,100%{background:#15803d;color:#fff;box-shadow:0 0 0 1.5px #fff}50%{background:#fff;color:#0f7a35;box-shadow:0 0 0 2px #1e9e4a,0 0 8px 2px rgba(30,158,74,.9)}}
 .ev>.ev-k.chyba{animation:k-blik 1.2s ease-in-out infinite}
 @keyframes k-blik{0%,100%{background:#dc2626;box-shadow:0 0 0 1px rgba(0,0,0,.35)}50%{background:#fff;box-shadow:0 0 0 2px #dc2626,0 0 8px 3px rgba(220,38,38,.95)}}
 @media (prefers-reduced-motion:reduce){.ev-flex,.ev>.ev-k.chyba{animation:none}}
 .k.bez-blikani .ev-flex,.k.bez-blikani .ev>.ev-k.chyba{animation:none}
 .c-zel{color:#2e9d4b;font-weight:600}.c-oranz{color:#e08a00;font-weight:600}.c-cerv{color:#d32f2f;font-weight:600}
-.tip .tip-dul{font-weight:700;background:color-mix(in srgb,#f59e0b 22%,transparent);box-shadow:inset 3px 0 0 #f59e0b;padding:.2em .5em;border-radius:4px;margin:.2em 0}
+.tip .tip-dul{font-weight:700;background:color-mix(in srgb,#f59e0b 22%,transparent);padding:.2em .5em;border-radius:4px;margin:.2em 0}
 .ev-k{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
 .ev-k.uzavreno{background:#9ca3af}.ev-k.ok{background:#1e9e4a}.ev-k.pozor{background:#f59e0b}.ev-k.chyba{background:#dc2626}
 .ev>.ev-k{position:absolute;top:3px;right:4px;z-index:2;font-size:11px}
@@ -549,6 +550,26 @@ body{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid var(--ac
 .k-navrhy{margin:.4em 0 0;padding:0;list-style:none;font-size:.9em}
 .k-navrhy li{margin:.25em 0}
 .k-panel .k-tl.zel{background:var(--accent);border-color:var(--accent);color:#fff}
+/* ---- UX: kontrast, přístupnost, dotyk, drobnosti prohlížeče ---- */
+:root{--on-accent:#fff;--ok-t:#1a7f37;--warn-t:#8f5400;--err-t:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--on-accent:#0b1730;--ok-t:#4cc26b;--warn-t:#f0a53a;--err-t:#ff7b72}}
+:root[data-theme=dark]{--on-accent:#0b1730;--ok-t:#4cc26b;--warn-t:#f0a53a;--err-t:#ff7b72}
+.c-zel{color:var(--ok-t)}.c-oranz{color:var(--warn-t)}.c-cerv{color:var(--err-t)}
+::selection{background:var(--sel-bg,#dfe9f9);color:var(--sel-fg,#123c7c)}
+input,textarea{caret-color:var(--accent)}
+a{text-underline-offset:2px}
+.skip{position:absolute;left:8px;top:-80px;z-index:1000;padding:9px 14px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main:focus{outline:none}
+@media (prefers-reduced-motion:no-preference){button,.btn,a,input,select,textarea,summary{transition:background-color .15s ease-out,border-color .15s ease-out,box-shadow .15s ease-out,color .15s ease-out}button:active,.btn:active{transform:translateY(1px)}}
+.k-potvrdit,.mm td a.dnes{color:var(--on-accent)}
+.mm td a{min-width:24px;min-height:24px}
+.k-jen{min-height:24px;display:inline-flex;align-items:center}
+.k-pods>div{color:color-mix(in srgb,var(--text) 82%,transparent)}
+.tip .tip-dul{box-shadow:inset 0 0 0 1.5px #f59e0b}
+@media (pointer:coarse){.k-zal a,.k-potvrdit,.k-chybi summary,.dn-tl,.dn-sipka,.k-prep a{min-height:44px;display:inline-flex;align-items:center}.k-jen{min-height:32px}}
+
 `;
 
 export interface StrankaMrizky {
@@ -704,15 +725,15 @@ ${(z.blokace ?? []).length ? `<div class="k-blok">Termín teď nelze naplánovat
       }`
     : "";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="120">
-<title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><div class="k${v.blikani === false ? " bez-blikani" : ""}">
-<div class="k-lista"><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav></div>
+<title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><a class="skip" href="#obsah">Přeskočit na kalendář</a><div class="k${v.blikani === false ? " bez-blikani" : ""}">
+<div class="k-lista" role="banner"><h1 class="vh">Kalendář techniků – ${esc(datum)}</h1><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav></div>
 <div class="k-s">${s.stavExportu ? cerstvost(s.stavExportu) : ""}</div>
 <div class="k-p">${zive}${chybiHtml}</div>
 <div class="k-nav">${(s.rychleDny ?? []).length ? rychleDny(s.rychleDny!, v.pohled === "den" ? v.den : "", (d) => odkaz(v, { pohled: "den", den: d })) : ""}${navDne({ dnes: odkaz(v, { den: dnes }), zpet: odkaz(v, { den: addDays(v.den, -krok) }), dal: odkaz(v, { den: addDays(v.den, krok) }), datum, krok: krok === 1 ? "den" : "týden" })}
 <span class="k-prep"><a class="${v.pohled === "den" ? "on" : ""}" href="${esc(odkaz(v, { pohled: "den" }))}">Den</a><a class="${v.pohled === "tyden" ? "on" : ""}" href="${esc(odkaz(v, { pohled: "tyden" }))}">Týden</a></span></div></div>
 ${pruh}
 <div class="k-telo">
-<form class="k-panel" method="get" action="/kalendar"><input type="hidden" name="pohled" value="${v.pohled}"><input type="hidden" name="den" value="${v.den}">${z ? `<input type="hidden" name="z" value="${esc(z.idAktivity)}">` : ""}${v.navrh && z ? `<input type="hidden" name="navrh" value="1">` : ""}
+<form class="k-panel" method="get" action="/kalendar" aria-label="Výběr dne a techniků"><input type="hidden" name="pohled" value="${v.pohled}"><input type="hidden" name="den" value="${v.den}">${z ? `<input type="hidden" name="z" value="${esc(z.idAktivity)}">` : ""}${v.navrh && z ? `<input type="hidden" name="navrh" value="1">` : ""}
 ${miniMesic(v, dnes)}
 <label style="font-weight:500"><input type="checkbox" name="volne" value="1"${v.jenVolny ? " checked" : ""} style="accent-color:#0b8043">Jen VOLNY</label>
 <input type="hidden" name="b" value="1"><label style="font-weight:500" title="Zapne / vypne blikání štítku FLEX a červené kontrolky; použije se po „Potvrdit výběr“"><input type="checkbox" name="blik" value="1"${v.blikani === false ? "" : " checked"} style="accent-color:#1e9e4a">Blikání FLEX a kontrolek</label>
@@ -723,6 +744,6 @@ ${navrhy}
 <div class="k-pozn">Zdroj: Google Kalendář tmcz01; km přejezdů = odhad AppKoo. ${s.nacteno && s.zive !== false ? "Stránka se sama obnovuje po 2 minutách." : s.synchronizace ? `Stav k ${hm(s.synchronizace)} (${denKratce(isoDate(s.synchronizace))}).` : "Kalendáře se zatím nesynchronizovaly."}${(s.nedostupne ?? []).length ? ` Kalendář nejde přečíst: ${esc(s.nedostupne!.join(", "))}.` : ""}</div>
 <div class="k-pozn">${esc(s.uzivatel)}</div>
 </form>
-<div class="k-mriz${v.pohled === "tyden" ? " tyden" : ""}${v.navrh && m.sloupce.some((sl) => sl.pod.some((p) => p.bloky.some((b) => b.navrh))) ? " s-navrhem" : ""}">${mrizka}</div>
+<div id="obsah" role="main" tabindex="-1" class="k-mriz${v.pohled === "tyden" ? " tyden" : ""}${v.navrh && m.sloupce.some((sl) => sl.pod.some((p) => p.bloky.some((b) => b.navrh))) ? " s-navrhem" : ""}">${mrizka}</div>
 </div></div></body></html>`;
 }
