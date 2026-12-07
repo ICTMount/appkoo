@@ -78,7 +78,7 @@ export function udajeZFormulare(f: URLSearchParams): UdajeHovoru {
   const listy = f.get("listy");
   const vzd = f.get("vzdalenost");
   // KZ: mode (ROUTE / BRIDGE) · typ zařízení + STB
-  const kz = [f.get("kz"), text(f.get("kzTyp")) ? `· typ ${text(f.get("kzTyp"))}` : "", text(f.get("stb")) ? `+ STB ${text(f.get("stb"))}` : ""].filter(Boolean).join(" ");
+  const kz = [f.get("kz"), text(f.get("kzTyp")) ? `· typ ${text(f.get("kzTyp"))}` : "", text(f.get("stb")) ? `+ STB ${text(f.get("stb"))}` : "", text(f.get("mesh")) ? `+ Mesh ${text(f.get("mesh"))}` : ""].filter(Boolean).join(" ");
   const zafukM = text(f.get("zafukM"));
   return {
     novaInstalace: f.get("instalace") === "existujici" ? false : f.get("instalace") === "nova" ? true : undefined,

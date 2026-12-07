@@ -217,6 +217,7 @@ describe("předpojeno z Priebeh optický", () => {
 describe("formulář zápisu – KZ a záfuk", () => {
   it("KZ nese mode, typ i STB", () => {
     expect(udajeZFormulare(new URLSearchParams({ kz: "ROUTE", kzTyp: "ZTE F6600", stb: "1× Sagemcom" })).kz).toBe("ROUTE · typ ZTE F6600 + STB 1× Sagemcom");
+    expect(udajeZFormulare(new URLSearchParams({ kz: "ROUTE", stb: "1× KAON", mesh: "2× Mesh WiFi" })).kz).toBe("ROUTE + STB 1× KAON + Mesh 2× Mesh WiFi");
     expect(udajeZFormulare(new URLSearchParams({ kz: "BRIDGE" })).kz).toBe("BRIDGE");
   });
   it("záfuk: ZB a metry jdou do údajů události", () => {
