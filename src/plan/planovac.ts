@@ -188,7 +188,7 @@ export function pracovniDny(dnes: string, pocet: number): string[] {
  * má limit dotazů. Zápis do kalendáře cache daného kalendáře hned vyprázdní (`zapomenKalendar`);
  * před přepsáním slotu se událost vždy čte znovu přímo z kalendáře.
  */
-const KALENDAR_CACHE_MS = 30_000;
+const KALENDAR_CACHE_MS = 60_000;
 const kalendarCache = new WeakMap<calendar_v3.Calendar, Map<string, { do: number; u: Promise<UdalostTechnika[]> }>>();
 
 export function zapomenKalendar(api: calendar_v3.Calendar, kalendar: string) {

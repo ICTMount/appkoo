@@ -497,20 +497,40 @@ export async function sLimitem<T>(ms: number, p: Promise<T>): Promise<T> {
   }
 }
 
+// Paměť hledání v Gmailu: stejný dotaz se do 3 min neposílá znovu (návrat na detail, obnovení stránky, týž detail
+// u druhé koordinátorky). Ukládá se rozpracovaný dotaz – když stránka nepočká (limit níže), doběhne na pozadí
+// a příští zobrazení ho má hned.
+const EMAIL_CACHE_MS = 3 * 60_000;
+/** Jak dlouho detail čeká na Gmail, než se zobrazí bez něj (dotaz doběhne na pozadí) */
+export const LIMIT_EMAILU_MS = 6_000;
+const emailCache = new Map<string, { do: number; p: Promise<Nalez[]> }>();
+export function hledejEmailySCache(gmail: () => Promise<gmail_v1.Gmail>, vyrazy: string[], ted = Date.now()): Promise<Nalez[]> {
+  const klic = vyrazy.join("\u0001");
+  const hit = emailCache.get(klic);
+  if (hit && hit.do > ted) return hit.p;
+  const p = (async () => hledejEmaily(await gmail(), vyrazy))();
+  emailCache.set(klic, { do: ted + EMAIL_CACHE_MS, p });
+  p.catch(() => emailCache.get(klic)?.p === p && emailCache.delete(klic));
+  if (emailCache.size > 500) emailCache.delete(emailCache.keys().next().value!);
+  return p;
+}
+
 export async function hledejVsude(zav: ZavislostiZdroju, vyrazy: string[], now: Date, limitMs = 20_000, limitChatMs = 25_000): Promise<VysledekZdroje[]> {
   const od = new Date(now.getTime() - 180 * 86_400_000);
   const do_ = new Date(now.getTime() + 90 * 86_400_000);
   const zdroj = async (z: Zdroj, f: () => Promise<Nalez[]>): Promise<VysledekZdroje> => {
     const t = Date.now();
     try {
-      return { zdroj: z, nalezy: await sLimitem(z === "chat" ? limitChatMs : limitMs, f()), ms: Date.now() - t };
+      return { zdroj: z, nalezy: await sLimitem(z === "chat" ? limitChatMs : z === "email" ? Math.min(limitMs, LIMIT_EMAILU_MS) : limitMs, f()), ms: Date.now() - t };
     } catch (e) {
-      return { zdroj: z, nalezy: [], chyba: e instanceof Error ? e.message : String(e), ms: Date.now() - t };
+      const text = e instanceof Error ? e.message : String(e);
+      // Gmail se nestihl: hledání běží dál na pozadí, po obnovení stránky bude výsledek připravený
+      return { zdroj: z, nalezy: [], chyba: z === "email" && /neodpověděl do/.test(text) ? "Gmail odpovídá pomalu – hledání doběhne na pozadí, za chvíli obnovte stránku." : text, ms: Date.now() - t };
     }
   };
   const [kalDb, chatDb] = await Promise.all([synchronizovano(zav.db, "kalendare"), synchronizovano(zav.db, "chat")]);
   return Promise.all([
-    zdroj("email", async () => hledejEmaily(await zav.gmail(), vyrazy)),
+    zdroj("email", () => hledejEmailySCache(zav.gmail, vyrazy)),
     zdroj("kalendar", async () => (kalDb ? hledejKalendarDb(zav.db!, vyrazy, od, do_) : hledejKalendar(await zav.kalendar(), vyrazy, od, do_, now))),
     zdroj("chat", async () => (chatDb ? hledejChatDb(zav.db!, zav.prostory, vyrazy) : hledejChat(zav.prostory, vyrazy, await zav.chatToken(), zav.fetchFn))),
   ]);

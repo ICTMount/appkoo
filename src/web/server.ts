@@ -168,9 +168,21 @@ export function povolenUzivatel(email: string, povoleni: string[]): boolean {
 /** Ověření podpisu IAP (hlavička x-goog-iap-jwt-assertion) */
 export function overovacIap(audience: string): (jwt: string) => Promise<string | null> {
   const client = new OAuth2Client();
+  // veřejné klíče IAP se mění zřídka – stahují se nejvýš jednou za hodinu, ne s každým požadavkem
+  let klice: { do: number; p: ReturnType<OAuth2Client["getIapPublicKeys"]> } | null = null;
+  const nactiKlice = () => {
+    if (klice && klice.do > Date.now()) return klice.p;
+    const p = client.getIapPublicKeys();
+    klice = { do: Date.now() + 3_600_000, p };
+    p.catch(() => klice?.p === p && (klice = null));
+    return p;
+  };
   return async (jwt) => {
     try {
-      const { pubkeys } = await client.getIapPublicKeys();
+      let { pubkeys } = await nactiKlice();
+      // neznámý klíč podpisu (rotace klíčů) → načíst čerstvé
+      const kid = (() => { try { return JSON.parse(Buffer.from(jwt.split(".")[0] ?? "", "base64url").toString("utf8")).kid as string | undefined; } catch { return undefined; } })();
+      if (kid && !(kid in (pubkeys as Record<string, string>))) { klice = null; ({ pubkeys } = await nactiKlice()); }
       const ticket = await client.verifySignedJwtWithCertsAsync(jwt, pubkeys, audience, ["https://cloud.google.com/iap"]);
       return ticket.getPayload()?.email ?? null;
     } catch {
