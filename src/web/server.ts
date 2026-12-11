@@ -21,6 +21,7 @@
 //   SERVISNI_UCET        e-mail servisního účtu aplikace (appkoo-runner@appkoo.iam.gserviceaccount.com)
 //   CHAT_PROSTORY        chatové prostory k prohledání, čárkami (spaces/AAQA…)
 
+import { souborMobilu } from "./pwa.js";
 import { gzipSync } from "node:zlib";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { pathToFileURL } from "node:url";
@@ -232,7 +233,7 @@ function posli(res: ServerResponse, kod: number, html: string) {
     "x-content-type-options": "nosniff",
     "referrer-policy": "same-origin",
     // mapa adresy: jen vložená Google mapa (iframe), jinak nic z cizích domén
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'none'",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'none'",
     vary: "accept-encoding",
   };
   // gzip: stránky zakázky mají i stovky kB HTML (zdroje, nabídka) – komprese je zmenší cca 5×
@@ -276,6 +277,13 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
       if (url.pathname === "/healthz") {
         res.writeHead(200, { "content-type": "text/plain" });
         res.end("ok");
+        return;
+      }
+      // manifest a ikony pro telefon (přidání na plochu) – statické, bez dat
+      const mobil = req.method === "GET" ? souborMobilu(url.pathname) : null;
+      if (mobil) {
+        res.writeHead(200, { "content-type": mobil.typ, "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" });
+        res.end(mobil.telo);
         return;
       }
       const postCesta = /^\/zakazka\/[^/]+\/(zapis|slozka|prilohy|kombinace-kalendar)$/.test(url.pathname) || /^\/konfigurace\/[A-Za-z]+\/(nahled|ulozit)$/.test(url.pathname);

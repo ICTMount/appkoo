@@ -3,6 +3,7 @@
 // jsou přesně podle zdrojového kalendáře (žádné vlastní šablony slotů); celodenní události se nezobrazují.
 // Bez JavaScriptu: výběr techniků je formulář GET, detail události se ukazuje přes CSS :hover / :focus-within.
 
+import { HLAVA_MOBIL } from "./pwa.js";
 import { addDays, fromIso, isoDate, type IsoDate } from "../domain/time.js";
 import { jeVolneOkno } from "../gcal/kontrola.js";
 import { zHtml } from "../gcal/kalendar.js";
@@ -568,7 +569,29 @@ main:focus{outline:none}
 .k-jen{min-height:24px;display:inline-flex;align-items:center}
 .k-pods>div{color:color-mix(in srgb,var(--text) 82%,transparent)}
 .tip .tip-dul{box-shadow:inset 0 0 0 1.5px #f59e0b}
-@media (pointer:coarse){.k-zal a,.k-potvrdit,.k-chybi summary,.dn-tl,.dn-sipka,.k-prep a{min-height:44px;display:inline-flex;align-items:center}.k-jen{min-height:32px}}
+/* ---- telefon: nejdřív mřížka dne, výběr techniků pod ní; lišta v jednom až dvou řádcích ---- */
+a,button,summary,label{-webkit-tap-highlight-color:color-mix(in srgb,var(--accent) 18%,transparent)}
+@media (pointer:coarse),(max-width:760px){.k-zal a,.k-potvrdit,.k-chybi summary,.dn-tl,.dn-sipka,.k-prep a,.rychle a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}.k-jen{min-height:36px;min-width:44px;justify-content:center}.k-panel label{min-height:40px;align-items:center}.k-panel input[type=checkbox]{width:20px;height:20px}.mm td a{min-width:36px;min-height:36px}}
+@media (max-width:760px){
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.k{height:auto;min-height:100dvh}
+.k-lista{grid-template-columns:minmax(0,1fr);gap:4px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
+.k-l{flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none}.k-l::-webkit-scrollbar{display:none}
+.k-zal{flex-wrap:nowrap}.k-zal a{padding:6px 10px}
+.k-s{justify-self:stretch}.k-s .export{align-items:stretch}.k-s .export>:first-child{text-align:center}
+.k-p{flex-wrap:wrap;gap:4px 10px;font-size:12px}
+.k-lista>.k-nav{justify-content:flex-start;margin-left:0;gap:6px}
+.k-nav .rychle{flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.k-nav .rychle::-webkit-scrollbar{display:none}.k-nav .rychle a{flex:none}
+.dn-datum,.k-datum{font-size:13px;line-height:1.2;flex:1 1 0;min-width:0;white-space:normal}.k-p .k-zive{flex:1 1 auto}
+.k-prep{margin-left:auto}
+.k-telo{flex-direction:column;flex-wrap:nowrap}
+.k-mriz{order:1;flex:none;width:100%;height:calc(100dvh - 150px);min-height:440px;font-size:12px;border-left:0;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.k-mriz .k-sl{min-width:104px}
+.k-mriz.tyden .k-sl{min-width:92px}
+.k-panel{order:2;flex:none;width:100%;max-height:none;overflow:visible;padding:12px max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font-size:15px}
+.k-potvrdit{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));top:auto;z-index:5}
+.k-chybi>div{position:fixed;left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-width:none;max-height:60dvh}
+}
 
 `;
 
@@ -724,7 +747,7 @@ ${(z.blokace ?? []).length ? `<div class="k-blok">Termín teď nelze naplánovat
           : ""
       }`
     : "";
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="120">
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}<meta http-equiv="refresh" content="120">
 <title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><a class="skip" href="#obsah">Přeskočit na kalendář</a><div class="k${v.blikani === false ? " bez-blikani" : ""}">
 <div class="k-lista" role="banner"><h1 class="vh">Kalendář techniků – ${esc(datum)}</h1><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav></div>
 <div class="k-s">${s.stavExportu ? cerstvost(s.stavExportu) : ""}</div>

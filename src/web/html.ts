@@ -1,6 +1,7 @@
 // HTML stránky webového rozhraní (vykreslují se na serveru, bez JavaScriptu na klientu).
 // Zakázka se vždy označuje ID O- (ID obj. v ext. systému); S7 je doplňkové.
 
+import { HLAVA_MOBIL } from "./pwa.js";
 import { addDays, fmtDate, fmtTime, isoDate } from "../domain/time.js";
 import { predpojenoZPriebehu, kVytvoreni, radekPriebehu } from "../ingest/priebeh.js";
 import type { Priorita } from "../domain/priorita.js";
@@ -326,7 +327,10 @@ dl{grid-template-columns:max-content minmax(0,1fr)}dd{min-width:0;overflow-wrap:
 .gc-radek.gc-dulezite textarea{margin-right:10px}
 @media (max-width:900px){.gc-radek.gc-dulezite{padding-left:10px;padding-right:10px}.gc-radek.gc-dulezite>.gc-stitek{padding-left:0;width:100%}.gc-radek.gc-dulezite textarea{margin-right:0}}
 @media (max-width:760px){.gc-karta{max-width:100%}.gc-radek input:not([type=radio]):not([type=checkbox]),.gc-radek select,.gc-radek textarea{flex:1 1 100%;width:100%}.gc-radek input[size="5"],.gc-radek input[size="6"],.gc-radek input[size="14"]{flex:0 1 7em;width:7em}.volba{white-space:normal}.volba small{white-space:normal}.gc-hlava,.gc-blok{flex-wrap:wrap}.gc-nadpis,.gc-kdy{min-width:0;overflow-wrap:anywhere}}
-@media (pointer:coarse){button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),header nav.zalozky a,.tema a,a.konfig{min-height:44px}.btn,header nav.zalozky a{display:inline-flex;align-items:center}}
+/* ---- telefon (iOS / Android): dotykové cíle, písmo polí bez přiblížení, bezpečné okraje displeje ---- */
+@media (pointer:coarse),(max-width:760px){button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),header nav.zalozky a,.tema a,a.konfig,.dn-tl,.dn-sipka,.rychle a{min-height:44px}.btn,button.btn,a.btn,.btn.maly,button.maly,header nav.zalozky a,.rychle a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}input[type=checkbox],input[type=radio]{width:20px;height:20px}a.zrusit{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
+@media (max-width:760px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior-y:none}main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}header .lista{padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}header nav.zalozky{scrollbar-width:none;-webkit-overflow-scrolling:touch}header nav.zalozky::-webkit-scrollbar{display:none}.rychle{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rychle::-webkit-scrollbar{display:none}.rychle a{flex:none}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.card{padding-left:14px;padding-right:14px}}
+a,button,summary,label{-webkit-tap-highlight-color:color-mix(in srgb,var(--accent) 18%,transparent)}
 `;
 
 export type Zalozka = "zakazka" | "technik" | "konfigurace";
@@ -471,7 +475,7 @@ export const ZDROJ = {
 
 export function stranka(titulek: string, uzivatel: string, stav: StavImportu, telo: string, o: { zalozka?: Zalozka; dotaz?: string } = {}): string {
   const zal = o.zalozka ?? "zakazka";
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}
 <title>${esc(titulek)} – AppKoo</title><style>${CSS}</style></head><body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header><div class="lista">
@@ -918,7 +922,7 @@ export function sekceZdroju(zdroje: VysledekZdroje[] | null, u?: UkladaniPriloh,
 }
 
 export function strankaChyby(kod: number, zprava: string): string {
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${kod} – AppKoo</title><style>${CSS}</style></head>
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}<title>${kod} – AppKoo</title><style>${CSS}</style></head>
 <body><main><h1>${kod}</h1><p>${esc(zprava)}</p><p><a href="/">Zpět na frontu</a></p></main></body></html>`;
 }
 
