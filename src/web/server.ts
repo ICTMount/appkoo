@@ -148,6 +148,17 @@ export function rozlozMultipart(telo: Buffer, contentType: string): Map<string, 
 }
 
 /** Vybraný slot z parametrů (k = kalendář, e = událost VOLNY, t = technik, od/do) */
+/**
+ * Veřejná adresa AppKoo pro odkazy zapisované mimo aplikaci (patička události v Google Kalendáři).
+ * APPKOO_URL má přednost; jinak adresa, na kterou přišel požadavek (Cloud Run předává původní host).
+ */
+export function adresaAppkoo(req: IncomingMessage, env: NodeJS.ProcessEnv = process.env): string | null {
+  const pevna = (env.APPKOO_URL ?? "").trim().replace(/\/+$/, "");
+  if (/^https:\/\/[^\s/]+/.test(pevna)) return pevna;
+  const host = String(req.headers.host ?? "").trim();
+  return /^[a-z0-9.-]+(:\d+)?$/i.test(host) && !/^(localhost|127\.|\[)/i.test(host) ? `https://${host}` : null;
+}
+
 function vybranySlot(p: URLSearchParams) {
   const k = p.get("k") ?? "";
   const e = p.get("e") ?? "";
@@ -534,7 +545,7 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
 
         const sla = slaKonec(detail.z, stav.posledniExport ?? now);
         const slozkaZak = await nactiSlozku(db, detail.z.idObjednavkyZaklad);
-        const udalost = sestavUdalost(detail.z, technik.nazevVKalendari, casOd, casDo, { ...udajeZFormulare(formular), ...(slozkaZak ? { dokumenty: slozkaZak.odkaz } : {}) }, sla, inicialy(kontext.koordinatorky, email), detail.notifikace);
+        const udalost = sestavUdalost(detail.z, technik.nazevVKalendari, casOd, casDo, { ...udajeZFormulare(formular), ...(slozkaZak ? { dokumenty: slozkaZak.odkaz } : {}), ...(adresaAppkoo(req) ? { appkoo: adresaAppkoo(req)! } : {}) }, sla, inicialy(kontext.koordinatorky, email), detail.notifikace);
         if (nestd?.nadpis) udalost.summary = nestd.nadpis;
         const { api } = await n.planovac();
         try {

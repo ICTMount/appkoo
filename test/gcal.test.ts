@@ -178,6 +178,10 @@ describe("FLEX v popisu události", () => {
   });
   it("kontakt na místě se přidá za TEL", () => {
     const u = sestavUdalost(zak(), "Hristov", local(2026, 10, 16, 10, 0), local(2026, 10, 16, 11, 59), { kontaktNaMiste: "722060263 bratr p. Novák" });
+    // patička: poslední řádek je odkaz na zakázku v AppKoo (hledání podle O-ID); bez adresy se nepřidá
+    const sOdkazem = sestavUdalost(zak(), "Hristov", local(2026, 10, 16, 10, 0), local(2026, 10, 16, 11, 59), { appkoo: "https://appkoo.example/" }).description.split("\n");
+    expect(sOdkazem.at(-1)).toBe("APPKOO: https://appkoo.example/?q=O-8532577900");
+    expect(u.description).not.toContain("APPKOO:");
     // důležité info pro technika: zvýrazněný řádek hned pod flexem
     const d = sestavUdalost(zak(), "Hristov", local(2026, 10, 16, 10, 0), local(2026, 10, 16, 11, 59), { flex: "ne", dulezite: "zákazník požaduje invisible" }).description.split("\n");
     expect(d[d.indexOf("Pevný termín") + 1]).toBe("‼ DŮLEŽITÉ INFO PRO TECHNIKA: zákazník požaduje invisible");
