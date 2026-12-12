@@ -183,7 +183,7 @@ export function strankaLogu(
   const volbyUziv = data.souhrn.map((s) => `<option${s.email === filtr.email ? " selected" : ""}>${esc(s.email)}</option>`).join("");
   const telo = `<p><a href="/konfigurace">← Konfigurace</a></p>
 <h1>Historie uživatelů <small>kdo co v aplikaci dělal – hledání, zakázky, zápisy do kalendáře, Konfigurace; uchovává se 180 dní</small></h1>
-<p><a class="btn sekundarni maly" href="/konfigurace/statistika">Týdenní statistika používání (Po–Pá)</a></p>
+<p><a class="btn sekundarni maly" href="/konfigurace/statistika?obdobi=tyden">Statistika za kalendářní týden</a> <a class="btn sekundarni maly" href="/konfigurace/statistika?obdobi=mesic">Statistika za kalendářní měsíc</a></p>
 <h2>Posledních 30 dní</h2>
 <div class="tbl"><table><thead><tr><th>Uživatel</th><th>Naposledy</th><th>Dnes</th><th>7 dní</th><th>30 dní</th><th>Hledání</th><th>Zápisy do kalendáře</th></tr></thead>
 <tbody>${souhrn || `<tr><td colspan="7" class="muted">Zatím žádná aktivita.</td></tr>`}</tbody></table></div>

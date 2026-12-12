@@ -21,7 +21,7 @@
 //   SERVISNI_UCET        e-mail servisního účtu aplikace (appkoo-runner@appkoo.iam.gserviceaccount.com)
 //   CHAT_PROSTORY        chatové prostory k prohledání, čárkami (spaces/AAQA…)
 
-import { csvStatistiky, nactiStatistiku, strankaStatistiky, tydenZDotazu } from "./statistika.js";
+import { csvStatistiky, nactiStatistiku, obdobiZDotazu, strankaStatistiky } from "./statistika.js";
 import { souborMobilu } from "./pwa.js";
 import { gzipSync } from "node:zlib";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -925,10 +925,10 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
           return posli(res, 200, strankaNotifikaci(await prehledNotifikaci(db, q), q, stav, email));
         }
         if (url.pathname === "/konfigurace/statistika") {
-          // týdenní statistika používání (Po–Pá); ?csv=1 = stažení pro Excel
-          const statistika = await nactiStatistiku(db, tydenZDotazu(url.searchParams.get("tyden"), isoDate(now)));
+          // statistika používání za kalendářní týden / měsíc; ?csv=1 = stažení pro Excel
+          const statistika = await nactiStatistiku(db, obdobiZDotazu(url.searchParams, isoDate(now)));
           if (url.searchParams.get("csv")) {
-            res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="appkoo-statistika-${statistika.pondeli}.csv"`, "cache-control": "no-store" });
+            res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="appkoo-statistika-${statistika.obdobi.typ}-${statistika.obdobi.od}.csv"`, "cache-control": "no-store" });
             res.end(csvStatistiky(statistika));
             return;
           }
