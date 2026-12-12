@@ -21,6 +21,7 @@
 //   SERVISNI_UCET        e-mail servisního účtu aplikace (appkoo-runner@appkoo.iam.gserviceaccount.com)
 //   CHAT_PROSTORY        chatové prostory k prohledání, čárkami (spaces/AAQA…)
 
+import { csvStatistiky, nactiStatistiku, strankaStatistiky, tydenZDotazu } from "./statistika.js";
 import { souborMobilu } from "./pwa.js";
 import { gzipSync } from "node:zlib";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -922,6 +923,16 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
         if (url.pathname === "/konfigurace/notifikace") {
           const q = url.searchParams.get("q")?.trim() ?? "";
           return posli(res, 200, strankaNotifikaci(await prehledNotifikaci(db, q), q, stav, email));
+        }
+        if (url.pathname === "/konfigurace/statistika") {
+          // týdenní statistika používání (Po–Pá); ?csv=1 = stažení pro Excel
+          const statistika = await nactiStatistiku(db, tydenZDotazu(url.searchParams.get("tyden"), isoDate(now)));
+          if (url.searchParams.get("csv")) {
+            res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="appkoo-statistika-${statistika.pondeli}.csv"`, "cache-control": "no-store" });
+            res.end(csvStatistiky(statistika));
+            return;
+          }
+          return posli(res, 200, strankaStatistiky(statistika, stav, email, isoDate(now)));
         }
         if (url.pathname === "/konfigurace/log") {
           const dni = [1, 7, 30, 90, 180].includes(Number(url.searchParams.get("dni"))) ? Number(url.searchParams.get("dni")) : 7;
