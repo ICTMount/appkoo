@@ -9,7 +9,7 @@ import type { StavImportu } from "./data.js";
 import type { RadekPrehleduNotifikaci } from "../ingest/notifikace.js";
 import { esc, stranka } from "./html.js";
 
-export type Akce = "uvod" | "hledani" | "detail" | "terminy" | "formular" | "zapis" | "technik" | "konfigurace" | "ulozeni" | "odepreno";
+export type Akce = "uvod" | "hledani" | "detail" | "terminy" | "formular" | "zapis" | "technik" | "mujden" | "konfigurace" | "ulozeni" | "odepreno";
 
 export const POPIS_AKCE: Record<Akce, string> = {
   uvod: "úvodní stránka",
@@ -19,6 +19,7 @@ export const POPIS_AKCE: Record<Akce, string> = {
   formular: "výběr termínu",
   zapis: "zápis do kalendáře",
   technik: "Doplnit technika",
+  mujden: "Můj den (technik)",
   konfigurace: "Konfigurace",
   ulozeni: "uložení číselníku",
   odepreno: "přístup odepřen",
@@ -71,6 +72,7 @@ export function akcePozadavku(metoda: string, url: URL, stav: number): Omit<Zazn
     const slot = [q.get("t"), q.get("od") ?? q.get("den")].filter(Boolean).join(" · ");
     return { akce: metoda === "POST" ? "zapis" : "formular", objekt: decodeURIComponent(m[1]!), detail: slot || null, stav };
   }
+  if (p === "/muj-den") return { akce: "mujden", detail: [q.get("t"), q.get("den")].filter(Boolean).join(" · ") || null, stav };
   if (p === "/technik") {
     const d = [q.get("t") || "přehled dne", q.get("den"), q.get("e") ? "výběr slotu" : ""].filter(Boolean).join(" · ");
     return { akce: "technik", detail: d, stav };

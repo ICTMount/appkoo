@@ -24,6 +24,7 @@
 import { csvStatistiky, nactiStatistiku, obdobiZDotazu, strankaStatistiky } from "./statistika.js";
 import { souborMobilu } from "./pwa.js";
 import { souborStylu } from "./styly.js";
+import { polozkyDne, strankaMehoDne, type UdalostDne } from "./mujDen.js";
 import { gzipSync } from "node:zlib";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { pathToFileURL } from "node:url";
@@ -241,7 +242,9 @@ function posli(res: ServerResponse, kod: number, html: string) {
   html = html
     .replace(/<!--konfigurace:(on|off)-->/, (_, on) => (role === "spravce" ? `<a href="/konfigurace" class="konfig${on === "on" ? " on" : ""}">⚙ Konfigurace</a>` : ""))
     .replace("<!--role-->", role ? ` · ${POPIS_ROLE[role]}` : "")
-    .replace(/<!--doplnit:(on|off)-->/, (_, on) => (role === "technik" ? "" : `<a href="/technik" class="${on === "on" ? "on" : ""}">Doplnit technika</a><a href="/kalendar">Kalendář techniků</a>`));
+    .replace(/<!--doplnit:(on|off)-->/, (_, on) => (role === "technik" ? "" : `<a href="/technik" class="${on === "on" ? "on" : ""}">Doplnit technika</a><a href="/kalendar">Kalendář techniků</a>`))
+    // „Můj den“: technik ho má jako hlavní záložku; ostatním se ukáže jen na té stránce (náhled dne vybraného technika)
+    .replace(/<!--mujden:(on|off)-->/, (_, on) => (role === "technik" || on === "on" ? `<a href="/muj-den" class="${on === "on" ? "on" : ""}">Můj den</a>` : ""));
   const hlavicky: Record<string, string> = {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
@@ -378,9 +381,50 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
       }
       const smiTechnik = (t: string) => smiZapisovat(t, zapis.technici);
 
+      // ---------- Můj den: zakázky technika z jeho kalendáře (telefon) ----------
+      if (url.pathname === "/muj-den") {
+        const kontext = await nactiKontext(db);
+        const dnes = isoDate(now);
+        const denP = url.searchParams.get("den") ?? "";
+        const den = /^\d{4}-\d{2}-\d{2}$/.test(denP) && !Number.isNaN(Date.parse(denP)) ? denP : dnes;
+        // technik vidí jen svůj den (podle e-mailu v číselníku Technici); koordinace a správce si technika vyberou
+        const vlastni = kontext.technici.find((t) => (t.email ?? "").trim().toLowerCase() === email.toLowerCase()) ?? null;
+        const vybrany = role === "technik" ? vlastni : (kontext.technici.find((t) => t.jmeno === url.searchParams.get("t")) ?? vlastni ?? kontext.technici[0] ?? null);
+        let udalosti: UdalostDne[] = [];
+        let zive = false;
+        if (vybrany) {
+          const od = new Date(`${den}T00:00:00Z`);
+          const do_ = new Date(od.getTime() + 86_400_000);
+          const planovac = n.planovac ? await Promise.resolve().then(() => n.planovac!()).catch(() => null) : null;
+          if (planovac) {
+            try {
+              const ziva = await nactiKalendare(planovac.api, [vybrany], od, do_);
+              if (ziva.citelni.length) {
+                zive = true;
+                udalosti = ziva.udalosti.map((u) => ({ summary: u.summary, location: u.location ?? "", description: u.description ?? "", od: u.od, do: u.do, barvaId: u.barva ?? null }));
+              }
+            } catch {
+              zive = false;
+            }
+          }
+          if (!zive) udalosti = await udalostiMrizky(db, [vybrany.kalendar], od, do_).catch(() => []);
+        }
+        return posli(res, 200, strankaMehoDne({
+          den,
+          dnes,
+          technik: vybrany?.jmeno ?? null,
+          vyber: role === "technik" ? null : kontext.technici.map((t) => t.jmeno),
+          polozky: vybrany ? polozkyDne(udalosti, den, [vybrany.jmeno, vybrany.nazevVKalendari].filter(Boolean)) : [],
+          zive,
+          nacteno: `${String(now.getUTCHours()).padStart(2, "0")}:${String(now.getUTCMinutes()).padStart(2, "0")}`,
+        }, stav, email));
+      }
+
       // ---------- Plánovat zakázku: hledání → zakázka ----------
       if (url.pathname === "/") {
         const q = ocistitDotaz(url.searchParams.get("q") ?? "");
+        // technik začíná na svém dni (i po spuštění z plochy telefonu); hledání zakázky má dál v horní liště
+        if (!q && role === "technik") return presmeruj("/muj-den");
         if (!q) return posli(res, 200, strankaUvod(stav, email));
         const presne = await najdiAktivitu(db, q);
         if (presne.length === 1) return presmeruj(`/zakazka/${encodeURIComponent(presne[0]!)}`);

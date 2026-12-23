@@ -349,11 +349,35 @@ a,button,summary,label{-webkit-tap-highlight-color:color-mix(in srgb,var(--accen
 @media (max-width:760px){.gc-kroky a{min-height:44px}}
 @media (pointer:coarse){.gc-kroky a{min-height:44px}}
 
+/* Můj den – obrazovka technika (telefon) */
+.md{max-width:720px;margin:0 auto}
+.md-hl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.md-hl h1{margin:0;font-size:20px}
+.md-stav{font-size:12.5px;color:var(--muted);margin:8px 0 14px}
+.md-vyber{display:flex;gap:8px;align-items:center;margin:0 0 12px}.md-vyber select{min-height:40px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.md-seznam{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.md-k{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.md-k.volno,.md-k.blok{padding:10px 16px;background:none;border-style:dashed;color:var(--muted)}
+.md-cas{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.md-k.volno .md-cas,.md-k.blok .md-cas{font-size:15px;font-weight:600}
+.md-r1{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.md-typ{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.md-flex{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#15803d;color:#fff}
+.md-naz{margin:6px 0 0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.md-adr{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
+.md-dul{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-weight:700;background:color-mix(in srgb,#f59e0b 20%,transparent);box-shadow:inset 0 0 0 1.5px #f59e0b;overflow-wrap:anywhere}
+.md-akce{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.md-akce a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+.md-akce a.hlavni{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.md-pop{margin:10px 0 0}.md-pop summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--muted)}
+.md-pop pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.5}
+.md-nic{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media (max-width:760px){.md-hl h1{font-size:18px}.md-k{padding:12px 14px}}
 `;
 const STYL = odkazStylu("app", CSS);
 
 
-export type Zalozka = "zakazka" | "technik" | "konfigurace";
+export type Zalozka = "zakazka" | "technik" | "konfigurace" | "mujden";
 
 /** Stáří posledního exportu MWF: do 1 h zelená, do 2 h oranžová, déle červená */
 const ZDROJ_EXPORTU: Record<string, string> = { email: "e-mail", drive: "Google Drive", upload: "nahráno v aplikaci", cli: "ruční import" };
@@ -499,7 +523,7 @@ export function stranka(titulek: string, uzivatel: string, stav: StavImportu, te
 <title>${esc(titulek)} – AppKoo</title>${STYL}</head><body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header><div class="lista">
-<div class="vlevo"><a class="logo" href="/">AppKoo</a><nav class="zalozky"><a href="/" class="${zal === "zakazka" ? "on" : ""}">Plánovat zakázku</a><!--doplnit:${zal === "technik" ? "on" : "off"}--></nav></div>
+<div class="vlevo"><a class="logo" href="/">AppKoo</a><nav class="zalozky"><a href="/" class="${zal === "zakazka" ? "on" : ""}">Plánovat zakázku</a><!--doplnit:${zal === "technik" ? "on" : "off"}--><!--mujden:${zal === "mujden" ? "on" : "off"}--></nav></div>
 <div class="stred">${cerstvost(stav)}</div>
 <div class="vpravo"><nav class="tema" aria-label="Vzhled"><a class="t-light" href="/tema?t=light" title="Světlý">☀ Světlý</a><a class="t-auto" href="/tema?t=auto" title="Podle systému">Auto</a><a class="t-dark" href="/tema?t=dark" title="Tmavý">☾ Tmavý</a></nav>
 <div class="kdo">${esc(uzivatel)}<!--role--></div><!--konfigurace:${zal === "konfigurace" ? "on" : "off"}--></div></div>
