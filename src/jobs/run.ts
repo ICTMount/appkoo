@@ -7,6 +7,10 @@
 //   GMAIL_SCHRANKA        volitelně: schránka s exporty v příloze (vyžaduje delegaci v rámci domény)
 //   POVOLENI_ODESILATELE  volitelně: povolení odesílatelé e-mailů, čárkami (výchozí @ictmount.com)
 //   STARY_EXPORT_HODIN    volitelně: po kolika hodinách bez nového exportu zalogovat varování (výchozí 6)
+//   SOUHRN_CHAT_WEBHOOK   volitelně (secret): příchozí webhook prostoru v Google Chatu – denní souhrn nesouladů MWF ↔ kalendář
+//   SOUHRN_HODINA         volitelně: od které hodiny (Praha) se souhrn v pracovní den pošle (výchozí 7)
+//   SOUHRN_DNI            volitelně: kolik dnů dopředu souhrn pokrývá (výchozí 7)
+//   APPKOO_URL            volitelně: adresa aplikace do odkazů ve zprávě
 //
 // Výstup jsou řádky JSON pro Cloud Logging (pole „severity“). Když některý zdroj nejde načíst,
 // job skončí s kódem 1 → Cloud Run ho označí jako neúspěšný a Monitoring pošle upozornění.
@@ -26,6 +30,9 @@ import { delegace } from "../google/delegace.js";
 import { odemkniSync, synchronizujChat, synchronizujKalendare, zamekSync } from "../zdroje/sync.js";
 import { propisKombinaceVsem } from "../gcal/kombinaceKalendar.js";
 import { kalendarApi } from "../gcal/kalendar.js";
+import { denniSouhrn } from "../gcal/souhrn.js";
+import { techniciZCiselniku } from "../plan/planovac.js";
+import { nactiCiselnik } from "../db/ciselniky.js";
 
 export type Zavaznost = "INFO" | "WARNING" | "ERROR";
 export type Logger = (severity: Zavaznost, message: string, data?: Record<string, unknown>) => void;
@@ -201,6 +208,21 @@ async function main(): Promise<number> {
         }
       } catch (e) {
         jsonLog("ERROR", `Synchronizace kalendářů selhala: ${popisChyby(e)}`, { sync_vypadek: "kalendare" });
+      }
+      // denní souhrn nesouladů MWF ↔ kalendář do Google Chatu: jednou za pracovní den, první běh po SOUHRN_HODINA
+      if (env.SOUHRN_CHAT_WEBHOOK) {
+        try {
+          const v = await denniSouhrn(db, techniciZCiselniku(await nactiCiselnik(db, "technici")), {
+            webhook: env.SOUHRN_CHAT_WEBHOOK,
+            ...(env.SOUHRN_HODINA ? { hodina: Number(env.SOUHRN_HODINA) } : {}),
+            ...(env.SOUHRN_DNI ? { dni: Number(env.SOUHRN_DNI) } : {}),
+            appkoo: env.APPKOO_URL ?? null,
+          }, tedPraha());
+          if (v) jsonLog("INFO", `Denní souhrn nesouladů odeslán do Chatu: ${v.nesouladu} nesouladů, ${v.oranzovych} drobných rozdílů, porovnáno ${v.porovnano} událostí`, { souhrn: v });
+        } catch (e) {
+          // adresa webhooku je tajná – do logu jen text chyby
+          jsonLog("ERROR", `Denní souhrn nesouladů se nepodařilo odeslat: ${e instanceof Error ? e.message : String(e)}`, { souhrn_vypadek: true });
+        }
       }
       const prostory = (env.CHAT_PROSTORY ?? "").split(",").map((s) => s.trim()).filter(Boolean);
       if (prostory.length) {

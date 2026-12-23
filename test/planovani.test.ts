@@ -425,6 +425,15 @@ describe("uživatelé a Konfigurace", () => {
     expect(t).toContain("Poznámka MWF");
     expect(t).toContain("zdroj: MWF export");
     expect((await w.get("/technik", "hristov@ictmount.com")).status).toBe(403);
+    // technik začíná na Mém dni; přehled nesouladů je jen pro koordinaci
+    expect((await w.get("/", "hristov@ictmount.com")).headers.get("location")).toBe("/muj-den");
+    const md = await w.get("/muj-den", "hristov@ictmount.com");
+    expect(md.status).toBe(200);
+    expect(await md.text()).toContain("Můj den");
+    expect((await w.get("/nesoulady", "hristov@ictmount.com")).status).toBe(403);
+    const ns = await w.get("/nesoulady", "jana@ictmount.com");
+    expect(ns.status).toBe(200);
+    expect(await ns.text()).toContain("Nesoulady MWF ↔ kalendář");
     expect((await w.get("/zakazka/P1/zapis?k=K1&e=v1&t=Hristov&od=2026-10-16T10:00:00.000Z&do=2026-10-16T12:00:00.000Z", "hristov@ictmount.com")).status).toBe(403);
     expect(await (await w.get("/zakazka/P1", "jana@ictmount.com")).text()).toContain("Kam naplánovat");
   });

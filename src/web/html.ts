@@ -373,11 +373,15 @@ a,button,summary,label{-webkit-tap-highlight-color:color-mix(in srgb,var(--accen
 .md-pop pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.5}
 .md-nic{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 @media (max-width:760px){.md-hl h1{font-size:18px}.md-k{padding:12px 14px}}
+/* Nesoulady MWF ↔ kalendář */
+.ns-stav{margin:0 0 14px}.ns-den{font-size:15px;margin:18px 0 6px}.ns-den small{font-weight:400;color:var(--muted)}
+table.ns{width:100%}table.ns td{vertical-align:top}table.ns th:nth-child(1){width:64px}table.ns th:nth-child(2){width:150px}table.ns th:nth-child(3){width:140px}table.ns th:nth-child(5){width:80px}.ns-druh{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:4px;background:color-mix(in srgb,#d93025 16%,transparent);color:var(--err-t,#8a1c1c)}
+.ns-druh.chybi{background:color-mix(in srgb,#f59e0b 22%,transparent);color:var(--warn-t,#7a4a00)}.ns-pozn{margin-top:16px;font-size:12.5px}
 `;
 const STYL = odkazStylu("app", CSS);
 
 
-export type Zalozka = "zakazka" | "technik" | "konfigurace" | "mujden";
+export type Zalozka = "zakazka" | "technik" | "konfigurace" | "mujden" | "nesoulady";
 
 /** Stáří posledního exportu MWF: do 1 h zelená, do 2 h oranžová, déle červená */
 const ZDROJ_EXPORTU: Record<string, string> = { email: "e-mail", drive: "Google Drive", upload: "nahráno v aplikaci", cli: "ruční import" };
@@ -523,7 +527,7 @@ export function stranka(titulek: string, uzivatel: string, stav: StavImportu, te
 <title>${esc(titulek)} – AppKoo</title>${STYL}</head><body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header><div class="lista">
-<div class="vlevo"><a class="logo" href="/">AppKoo</a><nav class="zalozky"><a href="/" class="${zal === "zakazka" ? "on" : ""}">Plánovat zakázku</a><!--doplnit:${zal === "technik" ? "on" : "off"}--><!--mujden:${zal === "mujden" ? "on" : "off"}--></nav></div>
+<div class="vlevo"><a class="logo" href="/">AppKoo</a><nav class="zalozky"><a href="/" class="${zal === "zakazka" ? "on" : ""}">Plánovat zakázku</a><!--doplnit:${zal === "technik" ? "on" : zal === "nesoulady" ? "ns" : "off"}--><!--mujden:${zal === "mujden" ? "on" : "off"}--></nav></div>
 <div class="stred">${cerstvost(stav)}</div>
 <div class="vpravo"><nav class="tema" aria-label="Vzhled"><a class="t-light" href="/tema?t=light" title="Světlý">☀ Světlý</a><a class="t-auto" href="/tema?t=auto" title="Podle systému">Auto</a><a class="t-dark" href="/tema?t=dark" title="Tmavý">☾ Tmavý</a></nav>
 <div class="kdo">${esc(uzivatel)}<!--role--></div><!--konfigurace:${zal === "konfigurace" ? "on" : "off"}--></div></div>

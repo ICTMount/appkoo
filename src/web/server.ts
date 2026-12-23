@@ -24,6 +24,8 @@
 import { csvStatistiky, nactiStatistiku, obdobiZDotazu, strankaStatistiky } from "./statistika.js";
 import { souborMobilu } from "./pwa.js";
 import { souborStylu } from "./styly.js";
+import { nactiSouhrn } from "../gcal/souhrn.js";
+import { strankaNesouladu } from "./nesoulady.js";
 import { polozkyDne, strankaMehoDne, type UdalostDne } from "./mujDen.js";
 import { gzipSync } from "node:zlib";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -242,7 +244,7 @@ function posli(res: ServerResponse, kod: number, html: string) {
   html = html
     .replace(/<!--konfigurace:(on|off)-->/, (_, on) => (role === "spravce" ? `<a href="/konfigurace" class="konfig${on === "on" ? " on" : ""}">⚙ Konfigurace</a>` : ""))
     .replace("<!--role-->", role ? ` · ${POPIS_ROLE[role]}` : "")
-    .replace(/<!--doplnit:(on|off)-->/, (_, on) => (role === "technik" ? "" : `<a href="/technik" class="${on === "on" ? "on" : ""}">Doplnit technika</a><a href="/kalendar">Kalendář techniků</a>`))
+    .replace(/<!--doplnit:(on|off|ns)-->/, (_, on) => (role === "technik" ? "" : `<a href="/technik" class="${on === "on" ? "on" : ""}">Doplnit technika</a><a href="/kalendar">Kalendář techniků</a><a href="/nesoulady" class="${on === "ns" ? "on" : ""}">Nesoulady</a>`))
     // „Můj den“: technik ho má jako hlavní záložku; ostatním se ukáže jen na té stránce (náhled dne vybraného technika)
     .replace(/<!--mujden:(on|off)-->/, (_, on) => (role === "technik" || on === "on" ? `<a href="/muj-den" class="${on === "on" ? "on" : ""}">Můj den</a>` : ""));
   const hlavicky: Record<string, string> = {
@@ -380,6 +382,15 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
         return posli(res, 403, strankaChyby(403, "Role technik může zakázky jen prohlížet – plánování není dostupné."));
       }
       const smiTechnik = (t: string) => smiZapisovat(t, zapis.technici);
+
+      // ---------- Nesoulady MWF ↔ kalendář na týden dopředu (stejný obsah jako ranní zpráva do Chatu) ----------
+      if (url.pathname === "/nesoulady") {
+        if (role === "technik") return posli(res, 403, strankaChyby(403, "Přehled nesouladů je jen pro koordinaci."));
+        const kontext = await nactiKontext(db);
+        const [souhrn, synchronizace] = await Promise.all([nactiSouhrn(db, kontext.technici, now), stavSynchronizace(db, "kalendare")]);
+        // čas synchronizace je skutečný okamžik (UTC) → na stránce v pražském čase
+        return posli(res, 200, strankaNesouladu(souhrn, synchronizace ? tedPraha(synchronizace) : null, stav, email));
+      }
 
       // ---------- Můj den: zakázky technika z jeho kalendáře (telefon) ----------
       if (url.pathname === "/muj-den") {
