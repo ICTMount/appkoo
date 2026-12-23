@@ -752,7 +752,7 @@ ${(z.blokace ?? []).length ? `<div class="k-blok">Termín teď nelze naplánovat
     : "";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}<meta http-equiv="refresh" content="120">
 <title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title>${STYL}</head><body><a class="skip" href="#obsah">Přeskočit na kalendář</a><div class="k${v.blikani === false ? " bez-blikani" : ""}">
-<div class="k-lista" role="banner"><h1 class="vh">Kalendář techniků – ${esc(datum)}</h1><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav></div>
+<div class="k-lista" role="banner"><h1 class="vh">Kalendář techniků – ${esc(datum)}</h1><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a><a href="/nesoulady">Nesoulady</a></nav></div>
 <div class="k-s">${s.stavExportu ? cerstvost(s.stavExportu) : ""}</div>
 <div class="k-p">${zive}${chybiHtml}</div>
 <div class="k-nav">${(s.rychleDny ?? []).length ? rychleDny(s.rychleDny!, v.pohled === "den" ? v.den : "", (d) => odkaz(v, { pohled: "den", den: d })) : ""}${navDne({ dnes: odkaz(v, { den: dnes }), zpet: odkaz(v, { den: addDays(v.den, -krok) }), dal: odkaz(v, { den: addDays(v.den, krok) }), datum, krok: krok === 1 ? "den" : "týden" })}
