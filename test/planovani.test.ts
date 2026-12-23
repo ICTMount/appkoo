@@ -282,9 +282,16 @@ describe("web: nabídka a zápis termínu", () => {
     expect((await w.post("/zakazka/P1/zapis", { ...vyber, ...potvrzeno }, null)).status).toBe(403);
     expect((await w.post("/zakazka/P1/zapis", { ...vyber })).status).toBe(422);
 
-    const r = await w.post("/zakazka/P1/zapis", { ...vyber, ...potvrzeno, zasuvka: "0023A4145", kz: "ROUTE" });
+    // úspěšný zápis přesměruje na stránku potvrzení (obnovení stránky už nic nezapisuje)
+    const pr = await w.post("/zakazka/P1/zapis", { ...vyber, ...potvrzeno, zasuvka: "0023A4145", kz: "ROUTE" });
+    expect(pr.status).toBe(303);
+    expect(pr.headers.get("location")).toMatch(/^\/zakazka\/P1\/zapsano\?k=K1&e=v1&t=Hristov/);
+    const r = await w.get(pr.headers.get("location")!);
     expect(r.status).toBe(200);
     const html = await r.text();
+    expect(html).toContain("Termín zapsán do kalendáře");
+    // potvrzení jde jen k události, kterou aplikace opravdu zapsala
+    expect((await w.get("/zakazka/P1/zapsano?k=K1&e=neni&t=Hristov")).status).toBe(404);
     expect(html).toContain("Zákazník: Novák, Jan (16.10.2026, 10:00 - 11:59)");
     const patch = w.k.patche[0]!;
     expect(patch.eventId).toBe("v1");
@@ -363,7 +370,9 @@ describe("web: nabídka a zápis termínu", () => {
     const presun = { pk: "K1", pe: "f1", pt: "Hristov" };
     const f = await w.get(`/zakazka/P4/zapis?${new URLSearchParams({ ...slot, ...presun })}`);
     expect(await f.text()).toContain("původní událost se vrátí na VOLNY");
-    const r = await w.post("/zakazka/P4/zapis", { ...slot, ...presun, ...potvrzeno });
+    const pr = await w.post("/zakazka/P4/zapis", { ...slot, ...presun, ...potvrzeno });
+    expect(pr.status).toBe(303);
+    const r = await w.get(pr.headers.get("location")!);
     expect(r.status).toBe(200);
     const hr = await r.text();
     expect(hr).toContain("vrácen v kalendáři na VOLNY");

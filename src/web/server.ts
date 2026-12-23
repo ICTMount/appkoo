@@ -23,6 +23,7 @@
 
 import { csvStatistiky, nactiStatistiku, obdobiZDotazu, strankaStatistiky } from "./statistika.js";
 import { souborMobilu } from "./pwa.js";
+import { souborStylu } from "./styly.js";
 import { gzipSync } from "node:zlib";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { pathToFileURL } from "node:url";
@@ -69,7 +70,7 @@ import { hledejNaLokalite, hledejVsude, ocistitDotaz, prohrejPamet, sLimitem, sy
 import { hledejZakazky, najdiAktivitu, nactiDetail, nactiFrontu, nactiProKontrolu, nactiStavImportu } from "./data.js";
 import type { Lokalita } from "./html.js";
 import { nastavZobrazeniPriorit, strankaChyby, strankaTechnika, strankaUvod, strankaVysledku, strankaZakazky, strankaZapisu, strankaZapsano, type StrankaTechnika } from "./html.js";
-import { chybejiciPole, chybejiciPotvrzeni, inicialy, iruLokalita, kandidatiKDoplneni, mestskeCasti, nactiKontext, nestandardZFormulare, potvrzeniZakazky, presunZParametru, smazUdalost, smiZapisovat, udajeZFormulare, ulozUdalost } from "./planovani.js";
+import { chybejiciPole, chybejiciPotvrzeni, inicialy, iruLokalita, kandidatiKDoplneni, mestskeCasti, nactiKontext, nestandardZFormulare, potvrzeniZakazky, presunZParametru, smazUdalost, smiZapisovat, udajeZFormulare, ulozUdalost, nactiZapsanouUdalost, odkazNaKalendar } from "./planovani.js";
 import type { OkoliZapisu } from "./html.js";
 import { jeBlok, jeVolneOkno, kontrolkyUdalosti, oCislaUdalosti, type ChybiVKalendari, type Kontrolka, type UdalostKontroly } from "../gcal/kontrola.js";
 import type { TechnikPlanu } from "../plan/planovac.js";
@@ -223,6 +224,8 @@ const LIMIT_HLEDANI_CELKEM = 1000;
 
 /** prohlížeč přijme gzip (Accept-Encoding) – nastaví se na začátku požadavku */
 const gzipOdpovedi = new WeakMap<ServerResponse, boolean>();
+/** zkomprimované styly (počítá se jednou na verzi stylu) */
+const gzipStylu = new Map<string, Buffer>();
 const temaOdpovedi = new WeakMap<ServerResponse, "light" | "dark">();
 /** Role přihlášeného uživatele – do lišty se doplní role a (správci) záložka Konfigurace */
 const roleOdpovedi = new WeakMap<ServerResponse, Role>();
@@ -245,7 +248,7 @@ function posli(res: ServerResponse, kod: number, html: string) {
     "x-content-type-options": "nosniff",
     "referrer-policy": "same-origin",
     // mapa adresy: jen vložená Google mapa (iframe), jinak nic z cizích domén
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'none'",
+    "content-security-policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'none'",
     vary: "accept-encoding",
   };
   // gzip: stránky zakázky mají i stovky kB HTML (zdroje, nabídka) – komprese je zmenší cca 5×
@@ -296,6 +299,19 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
       if (mobil) {
         res.writeHead(200, { "content-type": mobil.typ, "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" });
         res.end(mobil.telo);
+        return;
+      }
+      const styl = req.method === "GET" && url.pathname.startsWith("/styl/") ? souborStylu(url.pathname) : null;
+      if (styl) {
+        const gz = gzipOdpovedi.get(res) ? (gzipStylu.get(styl.telo) ?? gzipStylu.set(styl.telo, gzipSync(styl.telo)).get(styl.telo)!) : null;
+        res.writeHead(200, {
+          "content-type": "text/css; charset=utf-8",
+          ...(gz ? { "content-encoding": "gzip" } : {}),
+          "cache-control": styl.trvale ? "public, max-age=31536000, immutable" : "no-store",
+          "x-content-type-options": "nosniff",
+          vary: "accept-encoding",
+        });
+        res.end(gz ?? styl.telo);
         return;
       }
       const postCesta = /^\/zakazka\/[^/]+\/(zapis|slozka|prilohy|kombinace-kalendar)$/.test(url.pathname) || /^\/konfigurace\/[A-Za-z]+\/(nahled|ulozit)$/.test(url.pathname);
@@ -488,6 +504,27 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
         return presmeruj(`/zakazka/${mpu[1]}?prilohy=${ulozeno}`);
       }
 
+      // potvrzení zápisu (sem přesměruje úspěšný zápis) – údaje se berou z uloženého záznamu události, ne z adresy
+      const mz = req.method === "GET" ? url.pathname.match(/^\/zakazka\/([^/]+)\/zapsano$/) : null;
+      if (mz) {
+        const detail = await nactiDetail(db, decodeURIComponent(mz[1]!), now);
+        if (!detail) return posli(res, 404, strankaChyby(404, "Zakázka nenalezena."));
+        const q = url.searchParams;
+        const kontext = await nactiKontext(db);
+        const technik = kontext.technici.find((t) => t.jmeno === q.get("t") && t.kalendar === q.get("k"));
+        const zaznam = technik ? await nactiZapsanouUdalost(db, detail.z.idAktivity, technik.kalendar, q.get("e") ?? "") : null;
+        if (!technik || !zaznam) return posli(res, 404, strankaChyby(404, "Zápis termínu nenalezen – ověřte termín v kalendáři technika."));
+        const odkaz = odkazNaKalendar(q.get("l"));
+        const pt = kontext.technici.find((t) => t.jmeno === q.get("pt"))?.jmeno;
+        const presun =
+          pt && q.get("p") === "ok"
+            ? { ok: true, zprava: `Původní termín (${pt}) vrácen v kalendáři na VOLNY.` }
+            : pt && q.get("p") === "chyba"
+              ? { ok: false, zprava: `Původní termín (${pt}) se nepodařilo vrátit na VOLNY – upravte ho v kalendáři ručně.` }
+              : null;
+        return posli(res, 200, strankaZapsano(detail, technik.jmeno, zaznam.od, zaznam.do, textProMwf(detail.z.zakaznik, zaznam.od, zaznam.do), odkaz, stav, email, presun));
+      }
+
       const mp = url.pathname.match(/^\/zakazka\/([^/]+)\/(zapis)$/);
       if (mp) {
         const detail = await nactiDetail(db, decodeURIComponent(mp[1]!), now);
@@ -566,10 +603,20 @@ export function vytvorHandler(db: Db, n: NastaveniWebu) {
               vysledekPresunu = { ok: true, zprava: `Původní termín (${puvodni.jmeno}) vrácen v kalendáři na VOLNY.` };
             } catch (e) {
               vysledekPresunu = { ok: false, zprava: `Původní termín (${puvodni.jmeno}) se nepodařilo vrátit na VOLNY – upravte ho v kalendáři ručně: ${e instanceof Error ? e.message : String(e)}` };
+              console.log(JSON.stringify({ severity: "WARNING", message: `Přesun: původní termín se nepodařilo vrátit na VOLNY (${e instanceof Error ? e.message : String(e)})`, objednavka: detail.z.idObjednavky, technik: puvodni.jmeno, eventId: presun.pe }));
             }
           }
           console.log(JSON.stringify({ severity: "INFO", message: `Termín zapsán: ${detail.z.idObjednavky} → ${technik.jmeno} ${casOd.toISOString()}${presun ? " (přesun flex)" : ""}${nestd ? " (NESTANDARDNÍ ÚPRAVA)" : ""}`, uzivatel: email, objednavka: detail.z.idObjednavky, technik: technik.jmeno, eventId: r.eventId, presun, nestandard: nestd }));
-          return posli(res, 200, strankaZapsano(detail, technik.jmeno, casOd, casDo, textProMwf(detail.z.zakaznik, casOd, casDo), r.htmlLink, stav, email, vysledekPresunu));
+          // po zápisu přesměrovat na stránku potvrzení: obnovení stránky (F5) ani návrat zpět už formulář neodešle znovu
+          const kam = new URLSearchParams({ k: technik.kalendar, e: r.eventId, t: technik.jmeno });
+          if (r.htmlLink) kam.set("l", r.htmlLink);
+          if (vysledekPresunu && puvodni) {
+            kam.set("p", vysledekPresunu.ok ? "ok" : "chyba");
+            kam.set("pt", puvodni.jmeno);
+          }
+          res.writeHead(303, { location: `/zakazka/${encodeURIComponent(detail.z.idAktivity)}/zapsano?${kam}`, "cache-control": "no-store" });
+          res.end();
+          return;
         } catch (e) {
           zapomenKalendar(api, technik.kalendar); // po konfliktu ukázat čerstvý stav kalendáře
           if (e instanceof SlotObsazen) return posli(res, 409, strankaZapisu(detail, vyb, brany, povolen, stav, email, [e.message], formular, nahled, okoli));

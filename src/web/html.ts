@@ -1,6 +1,7 @@
 // HTML stránky webového rozhraní (vykreslují se na serveru, bez JavaScriptu na klientu).
 // Zakázka se vždy označuje ID O- (ID obj. v ext. systému); S7 je doplňkové.
 
+import { odkazStylu } from "./styly.js";
 import { HLAVA_MOBIL } from "./pwa.js";
 import { addDays, fmtDate, fmtTime, isoDate } from "../domain/time.js";
 import { predpojenoZPriebehu, kVytvoreni, radekPriebehu } from "../ingest/priebeh.js";
@@ -331,7 +332,26 @@ dl{grid-template-columns:max-content minmax(0,1fr)}dd{min-width:0;overflow-wrap:
 @media (pointer:coarse),(max-width:760px){button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),header nav.zalozky a,.tema a,a.konfig,.dn-tl,.dn-sipka,.rychle a{min-height:44px}.btn,button.btn,a.btn,.btn.maly,button.maly,header nav.zalozky a,.rychle a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}input[type=checkbox],input[type=radio]{width:20px;height:20px}a.zrusit{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
 @media (max-width:760px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior-y:none}main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}header .lista{padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}header nav.zalozky{scrollbar-width:none;-webkit-overflow-scrolling:touch}header nav.zalozky::-webkit-scrollbar{display:none}.rychle{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rychle::-webkit-scrollbar{display:none}.rychle a{flex:none}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.card{padding-left:14px;padding-right:14px}}
 a,button,summary,label{-webkit-tap-highlight-color:color-mix(in srgb,var(--accent) 18%,transparent)}
+/* zápis po krocích: čtyři pojmenované kroky, tečka = stav (oranžová chybí povinný údaj, zelená hotovo) – čistě CSS */
+.gc-krok{scroll-margin-top:12px}.gc-krok+.gc-krok{margin-top:14px}
+.gc-krok>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;padding:6px 0;font-size:13px;font-weight:700;color:var(--text);border-bottom:1px solid var(--line)}
+.gc-krok>h3>i,.gc-kroky a::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#15803d}
+.gc-krok>h3>i{margin-left:auto}
+.gc-krok:has(:is(.gc-povinne input[name=patro]:placeholder-shown,.gc-povinne input[name=byt]:placeholder-shown,.gc-povinne input[name=umisteni]:placeholder-shown,input.gc-ram:placeholder-shown,.gc-povinne option[value=""]:checked,input[type=checkbox]:not(:checked):not([name=nestandard])))>h3>i{background:#e65100}
+.gc-kroky{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.gc-kroky a{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--panel)}
+.gc-kroky a:hover{border-color:var(--accent)}
+.gcal:has(:is(#krok-1 .gc-povinne input[name=patro]:placeholder-shown,#krok-1 .gc-povinne input[name=byt]:placeholder-shown,#krok-1 .gc-povinne input[name=umisteni]:placeholder-shown,#krok-1 input.gc-ram:placeholder-shown,#krok-1 .gc-povinne option[value=""]:checked,#krok-1 input[type=checkbox]:not(:checked):not([name=nestandard]))) .gc-kroky a[href="#krok-1"]::before{background:#e65100}
+.gcal:has(:is(#krok-2 .gc-povinne input[name=patro]:placeholder-shown,#krok-2 .gc-povinne input[name=byt]:placeholder-shown,#krok-2 .gc-povinne input[name=umisteni]:placeholder-shown,#krok-2 input.gc-ram:placeholder-shown,#krok-2 .gc-povinne option[value=""]:checked,#krok-2 input[type=checkbox]:not(:checked):not([name=nestandard]))) .gc-kroky a[href="#krok-2"]::before{background:#e65100}
+.gcal:has(:is(#krok-3 .gc-povinne input[name=patro]:placeholder-shown,#krok-3 .gc-povinne input[name=byt]:placeholder-shown,#krok-3 .gc-povinne input[name=umisteni]:placeholder-shown,#krok-3 input.gc-ram:placeholder-shown,#krok-3 .gc-povinne option[value=""]:checked,#krok-3 input[type=checkbox]:not(:checked):not([name=nestandard]))) .gc-kroky a[href="#krok-3"]::before{background:#e65100}
+.gcal:has(:is(#krok-4 .gc-povinne input[name=patro]:placeholder-shown,#krok-4 .gc-povinne input[name=byt]:placeholder-shown,#krok-4 .gc-povinne input[name=umisteni]:placeholder-shown,#krok-4 input.gc-ram:placeholder-shown,#krok-4 .gc-povinne option[value=""]:checked,#krok-4 input[type=checkbox]:not(:checked):not([name=nestandard]))) .gc-kroky a[href="#krok-4"]::before{background:#e65100}
+.err-kam a{font-weight:700}
+@media (max-width:760px){.gc-kroky a{min-height:44px}}
+@media (pointer:coarse){.gc-kroky a{min-height:44px}}
+
 `;
+const STYL = odkazStylu("app", CSS);
+
 
 export type Zalozka = "zakazka" | "technik" | "konfigurace";
 
@@ -473,17 +493,17 @@ export const ZDROJ = {
   appkoo: "výpočet AppKoo",
 } as const;
 
-export function stranka(titulek: string, uzivatel: string, stav: StavImportu, telo: string, o: { zalozka?: Zalozka; dotaz?: string } = {}): string {
+export function stranka(titulek: string, uzivatel: string, stav: StavImportu, telo: string, o: { zalozka?: Zalozka; dotaz?: string; fokus?: boolean } = {}): string {
   const zal = o.zalozka ?? "zakazka";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}
-<title>${esc(titulek)} – AppKoo</title><style>${CSS}</style></head><body>
+<title>${esc(titulek)} – AppKoo</title>${STYL}</head><body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header><div class="lista">
 <div class="vlevo"><a class="logo" href="/">AppKoo</a><nav class="zalozky"><a href="/" class="${zal === "zakazka" ? "on" : ""}">Plánovat zakázku</a><!--doplnit:${zal === "technik" ? "on" : "off"}--></nav></div>
 <div class="stred">${cerstvost(stav)}</div>
 <div class="vpravo"><nav class="tema" aria-label="Vzhled"><a class="t-light" href="/tema?t=light" title="Světlý">☀ Světlý</a><a class="t-auto" href="/tema?t=auto" title="Podle systému">Auto</a><a class="t-dark" href="/tema?t=dark" title="Tmavý">☾ Tmavý</a></nav>
 <div class="kdo">${esc(uzivatel)}<!--role--></div><!--konfigurace:${zal === "konfigurace" ? "on" : "off"}--></div></div>
-<form class="hledani" action="/" method="get"><span class="pole-hledani"><input type="search" name="q" value="${esc(o.dotaz ?? "")}" placeholder="O-ID, S7, telefon, příjmení nebo adresa zakázky" aria-label="Najít zakázku" autocomplete="off">${
+<form class="hledani" action="/" method="get"><span class="pole-hledani"><input type="search" name="q" value="${esc(o.dotaz ?? "")}" placeholder="O-ID, S7, telefon, příjmení nebo adresa zakázky" aria-label="Najít zakázku" autocomplete="off"${o.fokus ? " autofocus" : ""}>${
     o.dotaz
       ? `<a class="zrusit" href="/" title="Zrušit hledání" aria-label="Zrušit hledání">×</a>`
       : `<button type="reset" class="zrusit" title="Vymazat" aria-label="Vymazat hledání">×</button>`
@@ -496,7 +516,8 @@ export function strankaUvod(stav: StavImportu, uzivatel: string): string {
 <p>Zadejte nahoře O-ID zakázky (nebo S7, telefon, příjmení). Nahoře uvidíte detail zakázky se všemi podklady – MWF, e-mail, kalendáře, chat –
 a dole nabídku, kam ji ideálně naplánovat.</p>
 <p>Chcete naopak doplnit volný čas technika? Přepněte na <a href="/technik">Doplnit technika</a>.</p></div>`;
-  return stranka("Plánovat zakázku", uzivatel, stav, telo);
+  // úvod: kurzor rovnou ve vyhledávání – stačí začít psát O-ID
+  return stranka("Plánovat zakázku", uzivatel, stav, telo, { fokus: true });
 }
 
 export function strankaVysledku(
@@ -922,7 +943,7 @@ export function sekceZdroju(zdroje: VysledekZdroje[] | null, u?: UkladaniPriloh,
 }
 
 export function strankaChyby(kod: number, zprava: string): string {
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}<title>${kod} – AppKoo</title><style>${CSS}</style></head>
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}<title>${kod} – AppKoo</title>${STYL}</head>
 <body><main><h1>${kod}</h1><p>${esc(zprava)}</p><p><a href="/">Zpět na frontu</a></p></main></body></html>`;
 }
 
@@ -1063,9 +1084,11 @@ export function strankaZapisu(
 <label>Název události<input name="nadpis" value="${esc(hodnoty.get("nadpis") ?? nadpis)}" size="90"></label>
 <div class="gc-radek"><span class="gc-stitek">Čas:</span> <input name="casOd" value="${esc(casOd)}" size="5" placeholder="HH:MM"> <span class="gc-mezi">–</span> <input name="casDo" value="${esc(casDo)}" size="5" placeholder="HH:MM"> <span class="muted">(den zůstává ${esc(fmtDate(vyb.od))})</span></div>
 </div></div>
+<nav class="gc-kroky" aria-label="Kroky zápisu"><a href="#krok-1">1. Zákazník a termín</a><a href="#krok-2">2. Byt a zásuvka</a><a href="#krok-3">3. Zařízení a předpis</a><a href="#krok-4">4. Potvrzení</a></nav>
 <div class="gc-blok"><span class="gc-ikona">${IKONA_GC.misto}</span><div class="gc-misto">${esc(misto)}</div></div>
 <div class="gc-blok"><span class="gc-ikona">${IKONA_GC.popis}</span><div class="gc-popis">
-<div class="gc-legenda"><i></i> povinný údaj – oranžový rámeček zmizí po vyplnění</div>
+<div class="gc-legenda"><i></i> povinný údaj – oranžový rámeček zmizí po vyplnění; tečka u kroku zezelená, když je krok hotový</div>
+<section class="gc-krok" id="krok-1"><h3><span class="vh">Krok </span>1. Zákazník a termín<i></i></h3>
 ${r("Zakázka:", `<span>${esc(z.idObjednavkyZaklad)}${z.idS7 ? ` · S7 ${esc(z.idS7)}` : ""}</span>${z.predobjednavka ? `${predobjStitek(z)} <span class="gc-mezi muted">– v kalendáři s předponou RFS${z.rfs ? `, RFS ${esc(den(z.rfs))}` : ""}</span>` : ""}`)}
 ${z.predobjednavka ? r("", `<input name="popisZakaznika" class="gc-ram" placeholder="Popis od zákazníka" value="${h("popisZakaznika")}" size="70">`, "povinne") : ""}
 ${r("Tel:", `<span>${esc(z.telefony.join(", ")) || "–"}</span> <input name="kontakt" placeholder="Pokud bude u instalace jiná osoba – telefon, vztah, jméno" value="${h("kontakt")}" size="54">`)}
@@ -1075,6 +1098,7 @@ ${r("Tel:", `<span>${esc(z.telefony.join(", ")) || "–"}</span> <input name="ko
 <label class="volba"><input type="radio" name="flex" value="obecne"${flex === "obecne" ? " checked" : ""}> FLEX obecně <small>(důchodce, rodičovská, často HO)</small></label>
 <input name="flexPozn" aria-label="Flex – upřesnění" placeholder="upřesnění – např. jen do 14 h, odchod k lékaři" value="${h("flexPozn")}" size="36"></div>
 ${r("Důležité info pro technika:", `<textarea name="dulezite" rows="2" placeholder="např. zákazník požaduje invisible…">${h("dulezite")}</textarea>`, "dulezite")}
+</section><section class="gc-krok" id="krok-2"><h3><span class="vh">Krok </span>2. Byt a zásuvka<i></i></h3>
 ${r("Zásuvka:", `${v("instalace", [["nova", "Nová instalace"], ["existujici", "Existující zásuvka"]], "nova")} <span class="gc-mezi">– číslo / foto</span> <input name="zasuvka" placeholder="číslo zásuvky" value="${h("zasuvka")}" size="14">`, "povinne")}
 ${r("Číslo patra a bytu:", `<input name="patro" placeholder="patro" value="${h("patro")}" size="6"> <span class="gc-mezi">/</span> <input name="byt" placeholder="byt" value="${h("byt")}" size="6">`, "povinne")}
 ${r("Patra volně přístupná:", v("patraPristupna", ANO_NE), "volitelne")}
@@ -1082,6 +1106,7 @@ ${r("Stoupačka je zajištěna (nebo jen čtyřhran):", v("stoupacka", ANO_NE_NE
 ${r("Vzdálenost od stoupačky (řádově):", `<input name="vzdalenost" inputmode="numeric" value="${h("vzdalenost")}" size="5"> <span class="gc-mezi">metrů</span>`, "volitelne")}
 ${r("Stávající lišty / omezení v lištování od SVJ:", v("listy", ANO_NE_NEVIM, "NEVÍM"), "volitelne")}
 ${r("Souhlas s vrtáním:", `${v("vrtani", ANO_NE)} <span class="gc-mezi muted">(NE = vrátit na PEP, nebo STORNO)</span>`, "povinne")}
+</section><section class="gc-krok" id="krok-3"><h3><span class="vh">Krok </span>3. Zařízení a předpis<i></i></h3>
 ${r("Koncové zařízení umístíme v:", `<input name="umisteni" placeholder="předsíň / obývací pokoj / dle konzultace" value="${h("umisteni")}" size="30"> <span class="gc-mezi">– el. zásuvka:</span> ${v("elZasuvka", ANO_NE)}`, "povinne")}
 ${r("KZ:", `<span class="gc-mezi">mode</span> ${v("kz", [["", "?"], ["ROUTE", "ROUTE"], ["BRIDGE", "BRIDGE"]], kzModeZPdf)} <span class="gc-mezi">typ</span> <input name="kzTyp" placeholder="typ KZ" value="${esc(hodnoty.get("kzTyp") ?? kzTypZPdf)}" size="13"> <span class="gc-mezi">STB</span> <input name="stb" placeholder="STB" value="${esc(hodnoty.get("stb") ?? stbZPdf)}" size="13"> <span class="gc-mezi">Mesh</span> <input name="mesh" placeholder="Mesh" value="${esc(hodnoty.get("mesh") ?? meshZPdf)}" size="13">${kzModeZPdf || kzTypZPdf || stbZPdf || meshZPdf ? ` <span class="gc-mezi muted">(předvyplněno z PDF)</span>` : ""}`, "povinne")}
 ${r("Předpojen:", `${v("predpojen", ANO_NE, predpojenZPdf)}${predpojenZPdf ? ` <span class="gc-mezi muted">(z PDF – Priebeh optický bez posledního řádku: ${predpojenZPdf === "ano" ? "vše Ponechať" : "technik má akci NEW / Vytvoriť"})</span>` : ""}`, "volitelne")}
@@ -1090,14 +1115,25 @@ ${zafuk ? r("Odhad vzdálenosti záfuku:", `<input name="zafukM" inputmode="nume
 ${r("PODB (adresa):", `<input name="podb" value="${esc(hodnoty.get("podb") ?? n?.uzly?.podb?.adresa ?? "")}" size="30"> <span class="gc-mezi muted">(T-Mobile)</span>`, "volitelne")}
 ${r("CASEID:", `<input name="caseid" value="${h("caseid")}" size="16"> <span class="gc-mezi muted">(SWAP / FIS MOP)</span>`, "volitelne")}
 <div class="gc-radek gc-predpis"><span class="gc-stitek">Instalační předpis:</span><textarea name="predpis" aria-label="Instalační předpis" placeholder="${n ? "v notifikačním PDF nejsou žádné údaje – zkopírovat z ticketu" : "notifikační PDF k této aktivitě zatím nedorazilo – zkopírovat z ticketu"}">${esc(predpis)}</textarea>${zPdf && predpis === zPdf ? `<span class="muted">předvyplněno z notifikačního PDF ${esc(n!.nazev)} – zkontrolujte a případně doplňte</span>` : ""}</div>
-</div></div>
-<div class="gc-blok"><span class="gc-ikona">${IKONA_GC.potvrzeni}</span><div>
+</section></div></div>
+<div class="gc-blok"><span class="gc-ikona">${IKONA_GC.potvrzeni}</span><div class="gc-krok" id="krok-4"><h3><span class="vh">Krok </span>4. Potvrzení<i></i></h3>
 ${[...POVINNA_POTVRZENI, ...potvrzeniZakazky(z, vyb.od)].map((p) => `<label class="check"><input type="checkbox" name="${p.pole}" value="ano"${hodnoty.get(p.pole) === "ano" ? " checked" : ""}> ${esc(p.text)}</label>`).join("")}
 </div></div>
 <div class="gc-pata"><button class="btn"${zapisPovolen ? "" : " disabled"}>Uložit do kalendáře</button>
 ${zapisPovolen ? "" : `<span class="muted"> Zápis do kalendáře je vypnutý (pilotní režim) – formulář slouží jen k náhledu.</span>`}</div>
 </div>
 </form>`;
+
+  // po neúspěšném odeslání: ve kterých krocích něco chybí (odkazy v hlášení chyby vedou přímo na krok)
+  const prazdne = (pole: string[]) => pole.some((p) => !(hodnoty.get(p) ?? "").trim());
+  const kdeChybi: [number, string][] = !chyby.length
+    ? []
+    : ([
+        [1, "1. Zákazník a termín", prazdne(["flex"]) || (z.predobjednavka && prazdne(["popisZakaznika"]))],
+        [2, "2. Byt a zásuvka", prazdne(["instalace", "patro", "byt", "vrtani"])],
+        [3, "3. Zařízení a předpis", prazdne(["umisteni", "elZasuvka", "kz"])],
+        [4, "4. Potvrzení", [...POVINNA_POTVRZENI, ...potvrzeniZakazky(z, vyb.od)].some((q) => hodnoty.get(q.pole) !== "ano")],
+      ] as [number, string, boolean][]).filter((x) => x[2]).map(([k, t]) => [k, t]);
 
   // stejný rámeček „Kam naplánovat“ jako v detailu zakázky a v kalendáři techniků – jedna vizuální linka celého plánování
   const zpetKalendar = `/kalendar?${new URLSearchParams({ z: z.idAktivity, den: isoDate(vyb.od) })}`;
@@ -1107,7 +1143,7 @@ ${zapisPovolen ? "" : `<span class="muted"> Zápis do kalendáře je vypnutý (p
 <div class="zapis-slot"><b>${esc(slot(vyb.od, vyb.do))}</b> · technik <b>${esc(vyb.t)}</b> · slot VOLNY se přepíše na zakázku${
     vyb.presun && z.termin ? `<br><b>Přesun</b> z ${esc(slot(z.termin.od, z.termin.do))} (${esc(vyb.presun.pt)}) – původní událost se vrátí na VOLNY` : ""
   }</div>
-${chyby.length ? `<div class="err">${chyby.map(esc).join("<br>")}</div>` : ""}
+${chyby.length ? `<div class="err" role="alert">${chyby.map(esc).join("<br>")}${kdeChybi.length ? `<br><span class="err-kam">Doplnit: ${kdeChybi.map(([k, t]) => `<a href="#krok-${k}">${esc(t)}</a>`).join(" · ")}</span>` : ""}</div>` : ""}
 ${brany.upozorneni.length ? `<div class="warn">${brany.upozorneni.map(esc).join("<br>")}</div>` : ""}
 <div class="zapis-dva">
 <div>${form}</div>

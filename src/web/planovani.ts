@@ -153,6 +153,28 @@ export async function ulozUdalost(db: Dotaz, idAktivity: string, kalendar: strin
   );
 }
 
+/** Událost zapsaná aplikací k zakázce (pro stránku potvrzení zápisu); časy jsou v DB v UTC */
+export async function nactiZapsanouUdalost(db: Dotaz, idAktivity: string, kalendar: string, eventId: string): Promise<{ od: Date; do: Date } | null> {
+  const r = await db.query<{ od: string; do_: string }>(
+    `SELECT to_char(zacatek, 'YYYY-MM-DD"T"HH24:MI:SS') AS od, to_char(konec, 'YYYY-MM-DD"T"HH24:MI:SS') AS do_
+       FROM gcal_udalost WHERE id_aktivity = $1 AND kalendar = $2 AND event_id = $3`,
+    [idAktivity, kalendar, eventId],
+  );
+  const z = r.rows[0];
+  return z ? { od: new Date(`${z.od}Z`), do: new Date(`${z.do_}Z`) } : null;
+}
+
+/** Odkaz „otevřít v kalendáři“ z adresy stránky: jen skutečný odkaz Google Kalendáře, jinak nic */
+export function odkazNaKalendar(l: string | null): string | null {
+  if (!l) return null;
+  try {
+    const u = new URL(l);
+    return u.protocol === "https:" && (u.host === "www.google.com" || u.host === "calendar.google.com") && u.pathname.startsWith("/calendar/") ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function smiZapisovat(technik: string, povoleniTechnici: string[] | "vsichni"): boolean {
   return povoleniTechnici === "vsichni" || povoleniTechnici.some((t) => t.toLowerCase() === technik.toLowerCase());
 }

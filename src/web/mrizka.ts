@@ -3,6 +3,7 @@
 // jsou přesně podle zdrojového kalendáře (žádné vlastní šablony slotů); celodenní události se nezobrazují.
 // Bez JavaScriptu: výběr techniků je formulář GET, detail události se ukazuje přes CSS :hover / :focus-within.
 
+import { odkazStylu } from "./styly.js";
 import { HLAVA_MOBIL } from "./pwa.js";
 import { addDays, fromIso, isoDate, type IsoDate } from "../domain/time.js";
 import { jeVolneOkno } from "../gcal/kontrola.js";
@@ -594,6 +595,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 
 `;
+const STYL = odkazStylu("kalendar", CSS);
+
 
 export interface StrankaMrizky {
   volby: VolbyMrizky;
@@ -748,7 +751,7 @@ ${(z.blokace ?? []).length ? `<div class="k-blok">Termín teď nelze naplánovat
       }`
     : "";
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8">${HLAVA_MOBIL}<meta http-equiv="refresh" content="120">
-<title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title><style>${CSS}</style></head><body><a class="skip" href="#obsah">Přeskočit na kalendář</a><div class="k${v.blikani === false ? " bez-blikani" : ""}">
+<title>${z ? `${esc(z.oid)} – ` : ""}Kalendář techniků – AppKoo</title>${STYL}</head><body><a class="skip" href="#obsah">Přeskočit na kalendář</a><div class="k${v.blikani === false ? " bez-blikani" : ""}">
 <div class="k-lista" role="banner"><h1 class="vh">Kalendář techniků – ${esc(datum)}</h1><div class="k-l"><a class="k-logo" href="/">AppKoo</a><nav class="k-zal"><a href="/">Plánovat zakázku</a><a href="/technik">Doplnit technika</a><a class="on" href="/kalendar">Kalendář techniků</a></nav></div>
 <div class="k-s">${s.stavExportu ? cerstvost(s.stavExportu) : ""}</div>
 <div class="k-p">${zive}${chybiHtml}</div>
